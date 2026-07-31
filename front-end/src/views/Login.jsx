@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { logar } from '../services/api'; // 🔌 Conexão integrada aqui
+import { authService } from '../services/authService'; // 🌟 Importação corrigida
 
 export default function Login() {
   const navigate = useNavigate();
@@ -20,8 +20,8 @@ export default function Login() {
     }
 
     try {
-      // 🚀 Executa a autenticação utilizando a estrutura organizada do api.js
-      const usuarioValidado = await logar({ email: form.email, senha: form.senha });
+      // 🚀 Autenticação usando o service
+      const usuarioValidado = await authService.logar({ email: form.email, senha: form.senha });
 
       const perfilCompleto = {
         id: usuarioValidado.id,
@@ -51,6 +51,7 @@ export default function Login() {
     }
   };
 
+  // Mantenha o seu "return ( ... visual ... )" original aqui embaixo sem mexer em nada!
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.18),_transparent_35%),linear-gradient(135deg,_#f8fbff_0%,_#f5f7ff_100%)] flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-6xl overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-[0_20px_60px_-20px_rgba(15,23,42,0.25)]">

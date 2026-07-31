@@ -1,31 +1,53 @@
-const API_URL = 'http://localhost:8080/api/autenticacao';
+// src/services/api.js
 
-export const cadastrar = async (dados) => {
-  const resposta = await fetch(`${API_URL}/cadastro`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(dados),
-  });
-  if (!resposta.ok) throw new Error(await resposta.text());
-  return resposta.json();
-};
+const API_BASE_URL = 'http://localhost:8080/api';
 
-export const logar = async (credenciais) => {
-  const resposta = await fetch(`${API_URL}/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(credenciais),
-  });
-  if (!resposta.ok) throw new Error(await resposta.text());
-  return resposta.json();
-};
+/**
+ * Função utilitária global para lidar com requisições HTTP de forma padronizada.
+ */
+async function request(endpoint, options = {}) {
+  const url = `${API_BASE_URL}${endpoint}`;
+  
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
 
-// 🌟 NOVA FUNÇÃO: Atualiza o status no banco de dados
-export const finalizarOnboarding = async (userId) => {
-  const resposta = await fetch(`${API_URL}/completar-onboarding/${userId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' }
-  });
-  if (!resposta.ok) throw new Error(await resposta.text());
-  return resposta.json();
+  const config = {
+    ...options,
+    headers,
+  };
+
+  if (config.body && typeof config.body === 'object') {
+    config.body = JSON.stringify(config.body);
+  }
+
+  try {
+    const response = await fetch(url, config);
+    if (response.status === 204) return null;
+
+    const contentType = response.headers.get('content-type');
+    let data;
+    if (contentType && contentType.includes('application/json')) {
+      data = await response.json();
+    } else {
+      data = { message: await response.text() };
+    }
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Erro na comunicação com o servidor.');
+    }
+
+    return data;
+  } catch (error) {
+    console.error(`Erro na rota [${endpoint}]:`, error);
+    throw error;
+  }
+}
+
+export const api = {
+  get: (endpoint) => request(endpoint, { method: 'GET' }),
+  post: (endpoint, body) => request(endpoint, { method: 'POST', body }),
+  put: (endpoint, body) => request(endpoint, { method: 'PUT', body }),
+  delete: (endpoint) => request(endpoint, { method: 'DELETE' }),
 };

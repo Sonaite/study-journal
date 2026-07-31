@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { useNavigate } from 'react-router-dom';
 import { FiCheck, FiTarget, FiRepeat, FiArrowRight, FiArrowLeft } from 'react-icons/fi';
-import { finalizarOnboarding } from '../services/api'; // 🔌 Importação da conexão adicionada
+import { authService } from '../services/authService';
+import { metaService } from '../services/metaService';
+import { habitoService } from '../services/habitoService';
 
-// 🚨 MUDE AQUI CASO SUA ROTA PRINCIPAL SEJA '/' OU '/home' OU '/dashboard'
+// Rota para redirecionar após concluir o processo
 const ROTA_PRINCIPAL = '/'; 
 
 export default function Onboarding() {
-  const { user, setUser, addMeta, addHabito } = useApp(); // Adicionado 'user' e 'setUser' do contexto
+  const { user, setUser } = useApp();
   const navigate = useNavigate();
 
   const [passo, setPasso] = useState(1);
@@ -35,11 +37,11 @@ export default function Onboarding() {
     'Revisar anotações'
   ];
 
-  // Auxiliar para disparar a atualização do status no Back-end
+  // Envia a confirmação de conclusão do onboarding para o servidor Java
   const sincronizarOnboardingNoBanco = async () => {
     if (user && user.id) {
       try {
-        const usuarioAtualizado = await finalizarOnboarding(user.id);
+        const usuarioAtualizado = await authService.finalizarOnboarding(user.id);
         setUser(usuarioAtualizado);
         localStorage.setItem('usuario', JSON.stringify(usuarioAtualizado));
       } catch (err) {
@@ -48,36 +50,26 @@ export default function Onboarding() {
     }
   };
 
-  // Lógica do botão "Pular" por etapa
+  // Executa o pulo de etapas salvando os registros existentes se houver
   const handlePular = async () => {
     if (passo === 1) {
-      // Pula a 1ª pergunta (limpa a meta) e vai para a 2ª pergunta
       setObjetivoSelecionado('');
       setObjetivoOutro('');
       setPasso(2);
     } else {
-      // Pula a 2ª pergunta e entra no sistema.
-      // Se tiver preenchido a Meta na 1ª pergunta, salva ela antes de ir.
       const metaFinal = objetivoSelecionado === 'Outro' ? objetivoOutro.trim() : objetivoSelecionado;
-      if (metaFinal) {
-        addMeta({
-          titulo: metaFinal,
-          valorAtual: 0,
-          valorTotal: 100,
-          unidade: 'Horas',
-          dataLimite: '',
-          prioridade: 'Alta',
-          status: 'Em Progresso'
-        });
+      try {
+        if (metaFinal && user?.id) {
+          await metaService.criar({ nome: metaFinal, usuarioId: user.id });
+        }
+        await sincronizarOnboardingNoBanco();
+        navigate(ROTA_PRINCIPAL);
+      } catch (error) {
+        console.error('Erro ao pular etapa:', error);
       }
-      
-      // 🚀 Atualiza status no banco de dados e muda de rota
-      await sincronizarOnboardingNoBanco();
-      navigate(ROTA_PRINCIPAL);
     }
   };
 
-  // Avança da Pergunta 1 para a 2 (com validação)
   const handleAvancarPasso1 = () => {
     const metaFinal = objetivoSelecionado === 'Outro' ? objetivoOutro.trim() : objetivoSelecionado;
     if (!metaFinal) {
@@ -87,7 +79,7 @@ export default function Onboarding() {
     setPasso(2);
   };
 
-  // Finaliza a Pergunta 2 e entra no Painel
+  // Salva a Meta e o Hábito com o usuarioId correto e encerra o onboarding
   const handleFinalizar = async () => {
     const metaFinal = objetivoSelecionado === 'Outro' ? objetivoOutro.trim() : objetivoSelecionado;
     const habitoFinal = habitoSelecionado === 'Outro' ? habitoOutro.trim() : habitoSelecionado;
@@ -97,28 +89,30 @@ export default function Onboarding() {
       return;
     }
 
-    // Se respondeu a Meta no Passo 1, salva
-    if (metaFinal) {
-      addMeta({
-        titulo: metaFinal,
-        valorAtual: 0,
-        valorTotal: 100,
-        unidade: 'Horas',
-        dataLimite: '',
-        prioridade: 'Alta',
-        status: 'Em Progresso'
-      });
+    try {
+      // 1. Salva a Meta contendo o identificador do usuário logado
+      if (metaFinal && user?.id) {
+        await metaService.criar({ 
+          nome: metaFinal, 
+          usuarioId: user.id 
+        });
+      }
+
+      // 2. Salva o Hábito padrão contendo o identificador do usuário logado
+      if (user?.id) {
+        await habitoService.criar({
+          nome: habitoFinal,
+          frequencia: 'Diário',
+          usuarioId: user.id
+        });
+      }
+
+      // 3. Atualiza os dados cadastrais do perfil para finalizar
+      await sincronizarOnboardingNoBanco();
+      navigate(ROTA_PRINCIPAL);
+    } catch (error) {
+      alert("Erro ao salvar dados no servidor: " + error.message);
     }
-
-    // Salva o Hábito do Passo 2
-    addHabito({
-      nome: habitoFinal,
-      categoria: 'Estudos'
-    });
-
-    // 🚀 Atualiza status no banco de dados e muda de rota
-    await sincronizarOnboardingNoBanco();
-    navigate(ROTA_PRINCIPAL);
   };
 
   return (
@@ -200,7 +194,7 @@ export default function Onboarding() {
                   placeholder="Digite seu objetivo..."
                   value={objetivoOutro}
                   onChange={e => setObjetivoOutro(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-brand-blue bg-transparent text-sm font-medium focus:outline-none"
+                  className="w-full p-3 rounded-xl border border-brand-blue bg-transparent text-sm font-medium focus:outline-none dark:text-white"
                 />
               )}
             </div>
@@ -261,7 +255,7 @@ export default function Onboarding() {
                   placeholder="Digite seu hábito..."
                   value={habitoOutro}
                   onChange={e => setHabitoOutro(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-purple-600 bg-transparent text-sm font-medium focus:outline-none"
+                  className="w-full p-3 rounded-xl border border-purple-600 bg-transparent text-sm font-medium focus:outline-none dark:text-white"
                 />
               )}
             </div>

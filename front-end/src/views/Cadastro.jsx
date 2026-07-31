@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { cadastrar } from '../services/api';
+import { authService } from '../services/authService'; // 🌟 Importação corrigida
 
 export default function Cadastro() {
   const navigate = useNavigate();
@@ -29,12 +29,10 @@ export default function Cadastro() {
     };
 
     try {
-      // 🚀 Envia os dados para o banco
-      await cadastrar(dadosParaEnvio);
+      // 🚀 Chama o serviço estruturado
+      await authService.cadastrar(dadosParaEnvio);
 
       alert('Conta criada com sucesso! Agora faça o seu login.');
-      
-      // 🗺️ CORRIGIDO: Agora vai para a tela de login, sem salvar sessão ainda
       navigate('/login');
 
     } catch (err) {
@@ -45,6 +43,8 @@ export default function Cadastro() {
       }
     }
   };
+
+  // Mantenha o seu "return ( ... visual ... )" original aqui embaixo sem mexer em nada!
 
   return (
     <div className="min-h-screen bg-brand-bgLight dark:bg-brand-bgDark flex items-center justify-center p-4">
