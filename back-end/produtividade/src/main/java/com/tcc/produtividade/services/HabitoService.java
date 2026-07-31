@@ -1,0 +1,71 @@
+package com.tcc.produtividade.services;
+
+import com.tcc.produtividade.models.Habito;
+import com.tcc.produtividade.models.RegistroHabito;
+import com.tcc.produtividade.models.User;
+import com.tcc.produtividade.repositories.HabitoRepository;
+import com.tcc.produtividade.repositories.RegistroHabitoRepository;
+import com.tcc.produtividade.repositories.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class HabitoService {
+
+    @Autowired
+    private HabitoRepository habitoRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private RegistroHabitoRepository registroHabitoRepository;
+
+    // Método para criar um novo hábito vinculado a um usuário
+    public Habito criarHabito(String nome, String frequencia, Long usuarioId) {
+        // Busca o usuário no banco de dados para garantir que ele existe
+        User usuario = userRepository.findById(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado!"));
+
+        // 🌟 CORRIGIDO AQUI: Passamos o 'usuarioId' (Long) direto para o construtor, batendo com a Model
+        Habito novoHabito = new Habito(nome, frequencia, usuarioId);
+        
+        // Salva e retorna o hábito inserido no banco
+        return habitoRepository.save(novoHabito);
+    }
+
+    // Método para listar todos os hábitos de um usuário específico
+    public List<Habito> listarHabitosPorUsuario(Long usuarioId) {
+        return habitoRepository.findByUsuarioId(usuarioId);
+    }
+
+    // Método para alternar o status do dia (Check/Uncheck na bolinha verde)
+    public void alternarDiaHabito(Long habitoId, LocalDate data) {
+        Habito habito = habitoRepository.findById(habitoId)
+                .orElseThrow(() -> new RuntimeException("Hábito não encontrado!"));
+
+        // Verifica se a bolinha já estava marcada (se já existia o registro nesse dia)
+        Optional<RegistroHabito> registroExistente = registroHabitoRepository.findByHabitoIdAndData(habitoId, data);
+
+        if (registroExistente.isPresent()) {
+            // Se já existia e o usuário clicou de novo, significa que ele quer DESMARCAR (voltar a ficar cinza)
+            registroHabitoRepository.delete(registroExistente.get());
+        } else {
+            // Se não existia, significa que ele quer MARCAR (ficar verde)
+            RegistroHabito novoRegistro = new RegistroHabito(data, habito);
+            registroHabitoRepository.save(novoRegistro);
+        }
+    }
+
+    // Método para EXCLUIR o hábito permanentemente
+    public void excluirHabito(Long id) {
+        Habito habito = habitoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Hábito não encontrado!"));
+        
+        // Como configuramos o CASCADE na Model, deletar o hábito vai limpar os registros automaticamente no banco
+        habitoRepository.delete(habito);
+    }
+}

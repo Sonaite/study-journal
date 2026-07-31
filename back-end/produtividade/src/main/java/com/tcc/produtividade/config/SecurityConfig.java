@@ -8,15 +8,15 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder; // 🌟 Importado
-import org.springframework.security.crypto.password.PasswordEncoder; // 🌟 Importado
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder; 
+import org.springframework.security.crypto.password.PasswordEncoder; 
 import java.util.List;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    // 🌟 BEAN ADICIONADO AQUI PARA COMPATIBILIDADE COM O REFRESH DO SERVICE
+    // Mantém a compatibilidade com o service de usuários para criptografia
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -26,9 +26,10 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Permite o React conectar
-            .csrf(csrf -> csrf.disable()) // Desabilita o CSRF para permitir POST
+            .csrf(csrf -> csrf.disable()) // Desabilita o CSRF para aceitar POST/PUT/DELETE sem problemas
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/autenticacao/**").permitAll() // Libera as rotas de cadastro/login
+                // ➔ LIBERA TUDO DA API: Qualquer rota que comece com /api/ fica 100% acessível para testes do Front
+                .requestMatchers("/api/**").permitAll() 
                 .anyRequest().authenticated()
             );
         
@@ -38,8 +39,8 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // Libera as portas padrão que o React costuma usar (3000 ou 5178)
-        configuration.setAllowedOrigins(List.of("http://localhost:3000", "http://localhost:5178")); 
+        // Mantém as suas portas configuradas do React (5174 e 5178) livres de bloqueio de CORS
+        configuration.setAllowedOrigins(List.of("http://localhost:5175", "http://localhost:5178")); 
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
