@@ -3,66 +3,67 @@ package com.tcc.produtividade.models;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDate;
 
 @Getter
 @Setter
 @Entity
-@Table(name = "metas") // Define o nome da tabela no MySQL
+@Table(name = "metas") 
 public class Meta {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // ID auto-incremento no banco
+    @GeneratedValue(strategy = GenerationType.IDENTITY) 
     private Long id;
 
-    @Column(nullable = false) // Torna o campo de descrição obrigatório
+    @Column(nullable = false) 
     private String nome;
+
+    private String descricao;
 
     @Column(name = "data_inicio")
     private LocalDate dataInicio;
 
     @Column(name = "data_fim")
-    private LocalDate dataFim; // Opcional, caso a meta tenha um prazo final
+    private LocalDate dataFim; 
 
     @Column(nullable = false)
-    private boolean concluida = false; // Status para o usuário marcar se já bateu a meta
+    private boolean concluida = false; 
 
-    // Relacionamento: Muitas metas pertencem a UM usuário
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "usuario_id", nullable = false) // Cria a chave estrangeira 'usuario_id' na tabela
+    // Relacionamento real com o Usuário
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "usuario_id", nullable = false) 
+    @JsonIgnore // Evita loop infinito no JSON
     private User usuario;
+
     @Column(name = "ja_realizado")
-    private int jaRealizado = 0; // Ex: 10 (começa em 0)
+    private int jaRealizado = 0; 
 
     @Column(name = "meta_total")
-    private int metaTotal = 1; // Ex: 100 (evita divisão por zero no progresso)
+    private int metaTotal = 1; 
 
-    private String unidade; // Ex: "Horas", "Páginas", "Reais"
+    private String unidade; 
 
     @Column(name = "prazo_final")
-    private LocalDate prazoFinal; // A data que o usuário escolhe no front
+    private LocalDate prazoFinal; 
 
-    // Construtor padrão obrigatório pelo JPA
-    public Meta() {
-    };
-    // Construtor auxiliar (usado no Onboarding, onde só temos o nome inicial)
-    public Meta(String nome, User usuario) {
-        this.nome = nome;
-        this.usuario = usuario;
-        this.jaRealizado = 0;
-        this.metaTotal = 1; // Padrão simples inicial
-        this.unidade = "Atividade";
-        this.concluida = false;
-    };
-
-    // Construtor auxiliar para facilitar a criação
-    public Meta(String nome, LocalDate dataInicio, User usuario) {
-        this.nome = nome;
-        this.dataInicio = dataInicio;
-        this.usuario = usuario;
-        this.concluida = false;
+    // Propriedade calculada para entregar o usuarioId no JSON ao Front-end de forma limpa
+    public Long getUsuarioId() {
+        return usuario != null ? usuario.getId() : null;
     }
-};
 
-   
+    public Meta() {
+    }
+
+    public Meta(String nome, int jaRealizado, int metaTotal, String unidade, LocalDate prazoFinal, User usuario) {
+        this.nome = nome;
+        this.descricao = nome; // Mantém preenchido para satisfazer a coluna no MySQL
+        this.jaRealizado = jaRealizado;
+        this.metaTotal = metaTotal;
+        this.unidade = unidade;
+        this.prazoFinal = prazoFinal;
+        this.usuario = usuario;
+        this.dataInicio = LocalDate.now();
+        this.concluida = jaRealizado >= metaTotal;
+    }
+}

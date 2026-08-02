@@ -18,50 +18,38 @@ public class MetaService {
     @Autowired
     private UserRepository userRepository;
 
-    // Método para criar uma nova meta vinculada a um usuário
-    public Meta criarMeta(String nome, Long usuarioId) {
-        // Busca o usuário no banco de dados. Se não achar, lança um erro.
+    // Busca o usuário real no banco antes de criar a meta
+    public Meta criarMeta(String nome, int jaRealizado, int metaTotal, String unidade, LocalDate prazoFinal, Long usuarioId) {
         User usuario = userRepository.findById(usuarioId)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado!"));
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o ID: " + usuarioId));
 
-        // Cria o objeto Meta passando o nome, a data atual de início e o usuário encontrado
-        Meta novaMeta = new Meta(nome, usuario);
-        
-        // Salva e retorna a meta inserida no banco
+        Meta novaMeta = new Meta(nome, jaRealizado, metaTotal, unidade, prazoFinal, usuario);
         return metaRepository.save(novaMeta);
     }
 
-    // Método para listar todas as metas de um usuário específico
     public List<Meta> listarMetasPorUsuario(Long usuarioId) {
         return metaRepository.findByUsuarioId(usuarioId);
     }
 
-    // Método para EDITAR a meta completa (quando o usuário muda nome, prazo, unidade, ou atualiza o progresso)
-public Meta editarMeta(Long id, Meta dadosAtualizados) {
-    Meta metaExistente = metaRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Meta não encontrada!"));
+    public Meta editarMeta(Long id, Meta dadosAtualizados) {
+        Meta metaExistente = metaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Meta não encontrada!"));
 
-    // Atualiza todos os campos com os dados novos vindos do front
-    metaExistente.setNome(dadosAtualizados.getNome());
-    metaExistente.setJaRealizado(dadosAtualizados.getJaRealizado());
-    metaExistente.setMetaTotal(dadosAtualizados.getMetaTotal());
-    metaExistente.setUnidade(dadosAtualizados.getUnidade());
-    metaExistente.setPrazoFinal(dadosAtualizados.getPrazoFinal());
-    
-    // Regra de negócio simples: se o realizado alcançou ou passou a meta, marca como concluída automaticamente
-    if (metaExistente.getJaRealizado() >= metaExistente.getMetaTotal()) {
-        metaExistente.setConcluida(true);
-    } else {
-        metaExistente.setConcluida(false);
+        metaExistente.setNome(dadosAtualizados.getNome());
+        metaExistente.setDescricao(dadosAtualizados.getNome());
+        metaExistente.setJaRealizado(dadosAtualizados.getJaRealizado());
+        metaExistente.setMetaTotal(dadosAtualizados.getMetaTotal());
+        metaExistente.setUnidade(dadosAtualizados.getUnidade());
+        metaExistente.setPrazoFinal(dadosAtualizados.getPrazoFinal());
+        
+        metaExistente.setConcluida(metaExistente.getJaRealizado() >= metaExistente.getMetaTotal());
+
+        return metaRepository.save(metaExistente);
     }
 
-    return metaRepository.save(metaExistente);
-}
-
-// Método para EXCLUIR uma meta
-public void excluirMeta(Long id) {
-    Meta meta = metaRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Meta não encontrada!"));
-    metaRepository.delete(meta);
-}
+    public void excluirMeta(Long id) {
+        Meta meta = metaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Meta não encontrada!"));
+        metaRepository.delete(meta);
+    }
 }
