@@ -1,19 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { metaService } from '../services/metaService';
-import { FiPlus, FiTrash2, FiEdit, FiCalendar } from 'react-icons/fi';
-import ProgressBar from '../components/ProgressBar'; // Certifique-se que o caminho está correto
+import { FiPlus, FiTrash2, FiEdit, FiCalendar, FiCheckCircle, FiClock } from 'react-icons/fi';
+import ProgressBar from '../components/ProgressBar'; 
 
 export default function Metas() {
   const { user } = useApp();
   const [metas, setMetas] = useState([]);
   const [carregando, setCarregando] = useState(true);
-  
-  // Estados de controle do Modal (CRUD)
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState(null);
+  const [mensagemSucesso, setMensagemSucesso] = useState('');
   
-  // Estado do formulário espelhado com os atributos corretos do banco Java
   const [formData, setFormData] = useState({
     nome: '',
     jaRealizado: 0,
@@ -22,7 +20,6 @@ export default function Metas() {
     prazoFinal: ''
   });
 
-  // 🔄 BUSCAR: Carrega as metas do banco ao entrar na tela
   useEffect(() => {
     if (user?.id) {
       carregarMetas();
@@ -31,8 +28,15 @@ export default function Metas() {
 
   const carregarMetas = async () => {
     try {
-      const dados = await metaService.listarPorUsuario(user.id);
-      setMetas(dados || []);
+      setCarregando(true);
+      const resposta = await metaService.listarPorUsuario(user.id);
+      const dados = resposta?.data !== undefined ? resposta.data : resposta;
+
+      if (Array.isArray(dados)) {
+        setMetas(dados);
+      } else {
+        setMetas([]);
+      }
     } catch (error) {
       console.error("Erro ao buscar metas:", error);
       setMetas([]);
@@ -41,49 +45,47 @@ export default function Metas() {
     }
   };
 
-  // 🚀 SALVAR (CRIAR OU EDITAR): Roda ao submeter o formulário do Modal
   const handleSalvar = async (e) => {
     e.preventDefault();
     
-    // Validação de segurança básica antes do envio
-    if (formData.jaRealizado > formData.metaTotal) {
+    const jaRealizadoNum = Number(formData.jaRealizado);
+    const metaTotalNum = Number(formData.metaTotal);
+
+    if (jaRealizadoNum > metaTotalNum) {
       alert("O valor realizado não pode ser maior que o total da meta!");
       return;
     }
 
     try {
       if (editId) {
-        // Fluxo de Atualização (PUT)
         const metaParaAtualizar = metas.find(m => m.id === editId);
         const dadosAtualizados = {
           ...metaParaAtualizar,
           nome: formData.nome,
-          jaRealizado: formData.jaRealizado,
-          metaTotal: formData.metaTotal,
+          jaRealizado: jaRealizadoNum,
+          metaTotal: metaTotalNum,
           unidade: formData.unidade,
-          prazoFinal: formData.prazoFinal || null
+          prazoFinal: formData.prazoFinal || null,
+          concluida: jaRealizadoNum >= metaTotalNum
         };
         
-        const resultado = await metaService.editar(editId, dadosAtualizados);
-        setMetas(metas.map(m => m.id === editId ? resultado : m));
+        await metaService.editar(editId, dadosAtualizados);
+        mostrarFeedback('Meta atualizada com sucesso! 🚀');
       } else {
-        // Fluxo de Criação (POST + PUT incremental)
-        const novaMeta = await metaService.criar({
+        await metaService.criar({
           nome: formData.nome,
+          jaRealizado: jaRealizadoNum,
+          metaTotal: metaTotalNum,
+          unidade: formData.unidade,
+          prazoFinal: formData.prazoFinal || null,
           usuarioId: user.id
         });
 
-        // Atualiza os dados extras no banco
-        const resultado = await metaService.editar(novaMeta.id, {
-          ...novaMeta,
-          jaRealizado: formData.jaRealizado,
-          metaTotal: formData.metaTotal,
-          unidade: formData.unidade,
-          prazoFinal: formData.prazoFinal || null
-        });
-
-        setMetas([...metas, resultado]);
+        mostrarFeedback('Meta criada com sucesso! 🎉');
       }
+
+      // Recarrega do banco para garantir que as datas formatadas venham sincronizadas do Java
+      await carregarMetas();
 
       setShowModal(false);
       setFormData({ nome: '', jaRealizado: 0, metaTotal: 100, unidade: 'Horas', prazoFinal: '' });
@@ -92,26 +94,61 @@ export default function Metas() {
     }
   };
 
-  // ✏️ ABRIR MODAL PARA EDIÇÃO
+  const mostrarFeedback = (texto) => {
+    setMensagemSucesso(texto);
+    setTimeout(() => setMensagemSucesso(''), 3000);
+  };
+
+  // 🌟 Tratamento cego de datas: funciona se o Java enviar Array [YYYY, MM, DD] ou String "YYYY-MM-DD"
+  const formatarDataSegura = (data) => {
+    if (!data) return 'Sem data';
+    
+    if (Array.isArray(data)) {
+      const [ano, mes, dia] = data;
+      if (!ano) return 'Sem data';
+      return `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`;
+    }
+    
+    if (typeof data === 'string') {
+      const apenasData = data.split('T')[0];
+      if (apenasData.includes('-')) {
+        const partes = apenasData.split('-');
+        if (partes.length === 3) {
+          return `${partes[2].padStart(2, '0')}/${partes[1].padStart(2, '0')}/${partes[0]}`;
+        }
+      }
+    }
+    
+    return 'Sem data';
+  };
+
   const handleIniciarEdicao = (meta) => {
     setEditId(meta.id);
+    
+    let prazoFormatado = '';
+    if (Array.isArray(meta.prazoFinal)) {
+      prazoFormatado = `${meta.prazoFinal[0]}-${String(meta.prazoFinal[1]).padStart(2, '0')}-${String(meta.prazoFinal[2]).padStart(2, '0')}`;
+    } else if (typeof meta.prazoFinal === 'string') {
+      prazoFormatado = meta.prazoFinal.split('T')[0];
+    }
+
     setFormData({
-      nome: meta.nome,
-      jaRealizado: meta.jaRealizado,
-      metaTotal: meta.metaTotal,
-      unidade: meta.unidade,
-      prazoFinal: meta.prazoFinal || ''
+      nome: meta.nome || '',
+      jaRealizado: Number(meta.jaRealizado) || 0,
+      metaTotal: Number(meta.metaTotal) || 100,
+      unidade: meta.unidade || 'Horas',
+      prazoFinal: prazoFormatado
     });
     setShowModal(true);
   };
 
-  // ❌ EXCLUIR: Deleta a meta permanentemente
   const handleExcluirMeta = async (metaId) => {
     if (!window.confirm("Excluir meta permanentemente?")) return;
 
     try {
       await metaService.excluir(metaId);
-      setMetas(metas.filter(m => m.id !== metaId));
+      setMetas(prevMetas => prevMetas.filter(m => m.id !== metaId));
+      mostrarFeedback('Meta excluída! 🗑️');
     } catch (error) {
       alert("Erro ao deletar meta.");
     }
@@ -123,6 +160,14 @@ export default function Metas() {
 
   return (
     <div className="p-6 space-y-6 fade-in">
+      
+      {mensagemSucesso && (
+        <div className="bg-feedback-success/20 border border-feedback-success text-feedback-success px-4 py-3 rounded-xl flex items-center justify-center gap-2 font-bold animate-in fade-in slide-in-from-top-4">
+          <FiCheckCircle size={20} />
+          {mensagemSucesso}
+        </div>
+      )}
+
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold">Gestão de Metas</h1>
@@ -141,23 +186,25 @@ export default function Metas() {
         </button>
       </div>
 
-      {/* RENDERIZAÇÃO DOS CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {metas.map(meta => {
-          // Calcula a porcentagem com base nas variáveis do MySQL
-          const progressoPct = meta.metaTotal > 0 ? Math.round((meta.jaRealizado / meta.metaTotal) * 100) : 0;
+        {Array.isArray(metas) && metas.map((meta, index) => {
+          if (!meta) return null;
+
+          const metaTotalSeguro = Number(meta.metaTotal) || 1; 
+          const jaRealizadoSeguro = Number(meta.jaRealizado) || 0;
+          const progressoPct = Math.round((jaRealizadoSeguro / Math.max(metaTotalSeguro, 1)) * 100);
           
-          const isConcluida = meta.concluida; // Mapeado da flag booleana gerada no Java
+          const isConcluida = meta.concluida === true || jaRealizadoSeguro >= metaTotalSeguro; 
           const statusTexto = isConcluida ? 'Concluída' : 'Em Progresso';
           const corTag = isConcluida 
             ? 'bg-green-50 dark:bg-green-950/40 text-feedback-success' 
             : 'bg-blue-50 dark:bg-blue-950/40 text-brand-lightBlue';
 
           return (
-            <div key={meta.id} className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft border border-gray-100 dark:border-gray-800 flex flex-col justify-between hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+            <div key={meta.id || index} className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft border border-gray-100 dark:border-gray-800 flex flex-col justify-between hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
               <div>
                 <div className="flex justify-between items-start mb-4 gap-2">
-                  <h3 className="text-lg font-bold line-clamp-2 dark:text-white">{meta.nome}</h3>
+                  <h3 className="text-lg font-bold line-clamp-2 dark:text-white">{String(meta.nome || 'Meta sem nome')}</h3>
                   <span className={`text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-md font-bold whitespace-nowrap ${corTag}`}>
                     {statusTexto}
                   </span>
@@ -165,14 +212,21 @@ export default function Metas() {
                 
                 <div className="flex justify-between items-end mb-2">
                   <span className="text-2xl font-black text-gray-800 dark:text-gray-100">
-                    {meta.jaRealizado} <span className="text-sm font-medium text-gray-400">/ {meta.metaTotal} {meta.unidade}</span>
+                    {jaRealizadoSeguro} <span className="text-sm font-medium text-gray-400">/ {metaTotalSeguro} {String(meta.unidade || '')}</span>
                   </span>
-                  <span className="flex items-center gap-1 text-xs text-gray-400 font-semibold">
-                    <FiCalendar /> {meta.prazoFinal ? meta.prazoFinal.split('-').reverse().join('/') : 'Sem prazo'}
-                  </span>
+                  
+                  {/* 🌟 Exibição das duas datas: Data de Início (automática) e Prazo Final */}
+                  <div className="flex flex-col items-end gap-0.5 text-xs font-semibold">
+                    <span className="flex items-center gap-1 text-[11px] text-gray-400">
+                      <FiClock size={12} /> Início: {formatarDataSegura(meta.dataInicio)}
+                    </span>
+                    <span className="flex items-center gap-1 text-xs text-brand-lightBlue dark:text-blue-400 font-bold">
+                      <FiCalendar size={13} /> Prazo: {formatarDataSegura(meta.prazoFinal)}
+                    </span>
+                  </div>
                 </div>
                 
-                <ProgressBar titulo="Progresso" progresso={progressoPct} />
+                <ProgressBar titulo="Progresso" progresso={progressoPct || 0} />
               </div>
 
               <div className="flex justify-end gap-1 mt-6 pt-3 border-t border-gray-100 dark:border-gray-800">
@@ -195,14 +249,13 @@ export default function Metas() {
           );
         })}
 
-        {metas.length === 0 && (
+        {Array.isArray(metas) && metas.length === 0 && (
           <div className="col-span-full text-center py-12 text-gray-400 text-sm">
             Nenhuma meta cadastrada ainda. Crie sua primeira meta!
           </div>
         )}
       </div>
 
-      {/* DIÁLOGO / MODAL FLUTUANTE (CREATE & UPDATE) */}
       {showModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 fade-in">
           <form onSubmit={handleSalvar} className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft w-full max-w-md space-y-4 animate-in zoom-in-95">
@@ -226,7 +279,7 @@ export default function Metas() {
                   max={formData.metaTotal} 
                   required 
                   value={formData.jaRealizado} 
-                  onChange={e => setFormData({...formData, jaRealizado: Number(e.target.value)})} 
+                  onChange={e => setFormData({...formData, jaRealizado: e.target.value})} 
                   className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-brand-blue/20 outline-none transition-all dark:text-white" 
                 />
               </div>
@@ -237,7 +290,7 @@ export default function Metas() {
                   min="1" 
                   required 
                   value={formData.metaTotal} 
-                  onChange={e => setFormData({...formData, metaTotal: Number(e.target.value)})} 
+                  onChange={e => setFormData({...formData, metaTotal: e.target.value})} 
                   className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-brand-blue/20 outline-none transition-all dark:text-white" 
                 />
               </div>

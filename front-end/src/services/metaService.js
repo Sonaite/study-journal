@@ -3,30 +3,34 @@ import { api } from './api';
 
 export const metaService = {
   /**
-   * Cria uma meta básica atrelada ao usuário.
+   * Cria uma meta completa atrelada ao usuário de uma única vez.
    */
   criar: async (dados) => {
-    return await api.post('/metas', dados);
+    const response = await api.post('/metas', dados);
+    return response?.data !== undefined ? response.data : response;
   },
 
   /**
    * Busca todas as metas do usuário logado.
    */
   listarPorUsuario: async (usuarioId) => {
-    return await api.get(`/metas/usuario/${usuarioId}`);
+    const response = await api.get(`/metas/usuario/${usuarioId}`);
+    return response?.data !== undefined ? response.data : response;
   },
 
   /**
    * Edita os dados completos da meta (Nome, Já realizado, Meta Total, Unidade, Prazo).
    */
   editar: async (metaId, dadosAtualizados) => {
-    return await api.put(`/metas/${metaId}`, dadosAtualizados);
+    const response = await api.put(`/metas/${metaId}`, dadosAtualizados);
+    return response?.data !== undefined ? response.data : response;
   },
 
   /**
    * Exclui uma meta do sistema.
    */
   excluir: async (metaId) => {
-    return await api.delete(`/metas/${metaId}`);
+    const response = await api.delete(`/metas/${metaId}`);
+    return response?.data !== undefined ? response.data : response;
   }
 };
