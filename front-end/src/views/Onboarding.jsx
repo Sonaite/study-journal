@@ -50,7 +50,7 @@ export default function Onboarding() {
     }
   };
 
-  // Executa o pulo de etapas salvando os registros existentes se houver
+  // Executa o pulo de etapas salvando os registros padrão com campos completos
   const handlePular = async () => {
     if (passo === 1) {
       setObjetivoSelecionado('');
@@ -59,13 +59,24 @@ export default function Onboarding() {
     } else {
       const metaFinal = objetivoSelecionado === 'Outro' ? objetivoOutro.trim() : objetivoSelecionado;
       try {
+        // Se preencheu meta no passo 1 e pulou no passo 2
         if (metaFinal && user?.id) {
-          await metaService.criar({ nome: metaFinal, usuarioId: user.id });
+          await metaService.criar({ 
+            nome: metaFinal, 
+            jaRealizado: 0,
+            metaTotal: 100,
+            unidade: 'Horas',
+            prazoFinal: null,
+            usuarioId: user.id 
+          });
         }
         await sincronizarOnboardingNoBanco();
         navigate(ROTA_PRINCIPAL);
       } catch (error) {
         console.error('Erro ao pular etapa:', error);
+        // Mesmo se der erro ao criar meta opcional, finaliza para não travar o login
+        await sincronizarOnboardingNoBanco();
+        navigate(ROTA_PRINCIPAL);
       }
     }
   };
@@ -79,7 +90,7 @@ export default function Onboarding() {
     setPasso(2);
   };
 
-  // Salva a Meta e o Hábito com o usuarioId correto e encerra o onboarding
+  // Salva a Meta com TODOS os campos exigidos pelo Java e o Hábito com o usuarioId correto
   const handleFinalizar = async () => {
     const metaFinal = objetivoSelecionado === 'Outro' ? objetivoOutro.trim() : objetivoSelecionado;
     const habitoFinal = habitoSelecionado === 'Outro' ? habitoOutro.trim() : habitoSelecionado;
@@ -90,10 +101,14 @@ export default function Onboarding() {
     }
 
     try {
-      // 1. Salva a Meta contendo o identificador do usuário logado
+      // 1. Salva a Meta contendo a estrutura completa esperada pelo Java Controller
       if (metaFinal && user?.id) {
         await metaService.criar({ 
           nome: metaFinal, 
+          jaRealizado: 0,
+          metaTotal: 100,
+          unidade: 'Horas',
+          prazoFinal: null,
           usuarioId: user.id 
         });
       }
@@ -107,11 +122,12 @@ export default function Onboarding() {
         });
       }
 
-      // 3. Atualiza os dados cadastrais do perfil para finalizar
+      // 3. Atualiza os dados cadastrais do perfil para finalizar o onboarding
       await sincronizarOnboardingNoBanco();
       navigate(ROTA_PRINCIPAL);
     } catch (error) {
-      alert("Erro ao salvar dados no servidor: " + error.message);
+      console.error("Erro ao salvar dados no onboarding:", error);
+      alert("Erro ao salvar dados no servidor: " + (error.message || "Verifique se o servidor está rodando."));
     }
   };
 
