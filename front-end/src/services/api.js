@@ -50,4 +50,5 @@ export const api = {
   post: (endpoint, body) => request(endpoint, { method: 'POST', body }),
   put: (endpoint, body) => request(endpoint, { method: 'PUT', body }),
   delete: (endpoint) => request(endpoint, { method: 'DELETE' }),
+  patch: (endpoint, body) => request(endpoint, { method: 'PATCH', body }), 
 };
