@@ -1,13 +1,14 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { anotacaoService } from '../services/anotacaoService';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import Input from '../components/Input';
-import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiBookmark, FiCheckCircle } from 'react-icons/fi';
-
-// 🌟 Importando o Jodit (Visual de Google Docs e super estável)
-import JoditEditor from 'jodit-react';
+import { 
+  FiPlus, FiSearch, FiEdit2, FiTrash2, FiBookmark, 
+  FiCheckCircle, FiInfo, FiAlertTriangle 
+} from 'react-icons/fi';
+import EditorGoogleDocs from '../components/Editor';
 
 export default function DiarioAprendizagem() {
   const { user } = useApp(); 
@@ -16,30 +17,14 @@ export default function DiarioAprendizagem() {
   const [showEditor, setShowEditor] = useState(false);
   const [editId, setEditId] = useState(null);
   
-  const [mensagemSucesso, setMensagemSucesso] = useState('');
+  // 🌟 NOVO: Sistema de Toast Flutuante (Sucesso e Erro/Exclusão)
+  const [toast, setToast] = useState({ show: false, texto: '', tipo: 'success' });
+  
+  // 🌟 NOVO: Controle do Modal de Confirmação de Exclusão
+  const [modalExclusao, setModalExclusao] = useState({ show: false, id: null });
   
   const [titulo, setTitulo] = useState('');
   const [conteudo, setConteudo] = useState('');
-
-  // 🌟 CONFIGURAÇÃO MÁGICA: Aqui deixamos só o essencial e ativamos as cores!
-  const configuracaoJodit = useMemo(() => ({
-    readonly: false,
-    placeholder: 'Desenvolva suas ideias, resumos ou anotações aqui...',
-    toolbarAdaptive: false, // Evita que os botões se escondam
-    height: 350,
-    // Deixando apenas os botões úteis na barra
-    buttons: [
-      'bold', 'italic', 'underline', '|', 
-      'brush', // 🎨 O Pincel é o que muda a cor do texto e do fundo!
-      '|', 
-      'ul', 'ol', '|', 
-      'eraser' // Limpa a formatação
-    ],
-    // Removendo aquelas barras de status chatas do rodapé
-    showCharsCounter: false,
-    showWordsCounter: false,
-    showXPathInStatusbar: false
-  }), []);
 
   useEffect(() => {
     if (user?.id) {
@@ -51,7 +36,6 @@ export default function DiarioAprendizagem() {
     try {
       const resposta = await anotacaoService.listarPorUsuario(user.id);
       const dados = resposta?.data !== undefined ? resposta.data : resposta;
-      
       if (Array.isArray(dados)) {
         setAnotacoes(dados);
       } else {
@@ -63,62 +47,89 @@ export default function DiarioAprendizagem() {
     }
   };
 
-  const mostrarFeedback = (texto) => {
-    setMensagemSucesso(texto);
-    setTimeout(() => setMensagemSucesso(''), 2500);
+  // Função unificada para mostrar feedbacks bonitos
+  const mostrarFeedback = (texto, tipo = 'success') => {
+    setToast({ show: true, texto, tipo });
+    setTimeout(() => setToast({ show: false, texto: '', tipo: 'success' }), 3000);
   };
 
   const handleSalvar = async (e) => {
     e.preventDefault();
+    
+    // Limpa as tags HTML para verificar se o usuário realmente digitou algo
     const textoLimpo = conteudo.replace(/(<([^>]+)>)/gi, "").trim();
-    if (!titulo.trim() || !textoLimpo) return;
+
+    // 🌟 Correção: Agora ele AVISA se algo estiver em branco, em vez de só ignorar!
+    if (!titulo.trim() || !textoLimpo) {
+      mostrarFeedback('Preencha o título e o conteúdo da anotação.', 'danger');
+      return;
+    }
 
     const dadosParaSalvar = { titulo, conteudo };
 
     try {
       if (editId) {
         await anotacaoService.editar(editId, dadosParaSalvar);
-        mostrarFeedback('Anotação atualizada! ✨');
+        mostrarFeedback('Anotação atualizada com sucesso! ✨', 'success');
       } else {
         await anotacaoService.criar(user.id, dadosParaSalvar);
-        mostrarFeedback('Nova anotação salva! ✨');
+        mostrarFeedback('Nova anotação salva! 🎉', 'success');
       }
 
-      await carregarAnotacoes();
+      // Fecha o modal, limpa os campos e recarrega a lista
+      setShowEditor(false);
       setTitulo('');
       setConteudo('');
-      setShowEditor(false);
+      setEditId(null);
+      await carregarAnotacoes();
+      
     } catch (error) {
-      alert("Erro ao salvar anotação: " + error.message);
+      mostrarFeedback("Erro ao salvar anotação.", 'danger');
     }
   };
 
-  const handleExcluir = async (id) => {
-    if (!window.confirm("Excluir esta anotação permanentemente?")) return;
+  // 1. Abre o nosso modal bonito de confirmação (substitui o window.confirm)
+  const solicitarExclusao = (id) => {
+    setModalExclusao({ show: true, id });
+  };
+
+  // 2. Executa a exclusão de fato se o usuário confirmar
+  const confirmarExclusao = async () => {
     try {
-      await anotacaoService.excluir(id);
-      setAnotacoes(prev => prev.filter(a => a.id !== id));
-      mostrarFeedback('Anotação excluída!');
+      await anotacaoService.excluir(modalExclusao.id);
+      setAnotacoes(prev => prev.filter(a => a.id !== modalExclusao.id));
+      setModalExclusao({ show: false, id: null });
+      mostrarFeedback('Anotação excluída permanentemente.', 'danger');
     } catch (error) {
-      alert("Erro ao excluir anotação.");
+      mostrarFeedback("Erro ao excluir anotação.", 'danger');
+      setModalExclusao({ show: false, id: null });
     }
   };
 
-  const handleToggleFixar = async (id) => {
+const handleToggleFixar = async (id) => {
+    // 1. Procura a anotação que o usuário clicou
+    const anotacaoAlvo = anotacoes.find(a => a.id === id);
+    if (!anotacaoAlvo) return;
+
+    // 2. Conta quantas anotações JÁ ESTÃO fixadas no momento
+    const totalFixadas = anotacoes.filter(a => a.fixada).length;
+
+    // 3. Se ela NÃO estiver fixada e o usuário tentar fixar a 5ª, BARRA a ação!
+    if (!anotacaoAlvo.fixada && totalFixadas >= 4) {
+      mostrarFeedback('Você só pode fixar no máximo 4 anotações no topo.', 'danger');
+      return; // Para a execução aqui e não deixa fixar!
+    }
+
     try {
+      // Atualiza no estado local para resposta instantânea na tela
       setAnotacoes(prev => prev.map(a => a.id === id ? { ...a, fixada: !a.fixada } : a));
+      
+      // Envia a requisição PATCH para o back-end
       await anotacaoService.toggleFixar(id);
     } catch (error) {
-      alert("Erro ao fixar/desfixar.");
-      await carregarAnotacoes();
+      mostrarFeedback("Erro ao fixar anotação.", 'danger');
+      await carregarAnotacoes(); // Restaura o estado original do banco se der erro
     }
-  };
-
-  const handleAbrirEditar = (anotacao) => {
-    setEditId(anotacao.id);
-    setTitulo(anotacao.titulo);
-    setConteudo(anotacao.conteudo);
-    setShowEditor(true);
   };
 
   const formatarData = (dataString) => {
@@ -137,11 +148,46 @@ export default function DiarioAprendizagem() {
   return (
     <div className="p-6 space-y-6 fade-in relative">
       
-      {mensagemSucesso && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center pointer-events-none">
-          <div className="bg-gray-900/85 backdrop-blur-md dark:bg-gray-100/90 text-white dark:text-gray-900 px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 text-sm font-medium tracking-wide animate-in fade-in zoom-in-95 duration-300">
-            <FiCheckCircle size={18} className="text-green-400 dark:text-green-600" />
-            {mensagemSucesso}
+      {/* 🌟 TOAST NOTIFICATION (FLUTUANTE NO TOPO DIREITO) */}
+      {toast.show && (
+        <div className="fixed top-6 right-6 z-[100] animate-in slide-in-from-right-8 fade-in duration-300">
+          <div className={`
+            backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold tracking-wide border
+            ${toast.tipo === 'success' 
+              ? 'bg-emerald-500/15 border-emerald-500/20 text-emerald-700 dark:text-emerald-400' 
+              : 'bg-rose-500/15 border-rose-500/20 text-rose-700 dark:text-rose-400'}
+          `}>
+            {toast.tipo === 'success' ? <FiCheckCircle size={18} /> : <FiInfo size={18} />}
+            {toast.texto}
+          </div>
+        </div>
+      )}
+
+      {/* 🌟 MODAL CUSTOMIZADO DE EXCLUSÃO (SUBSTITUI O ALERT DO JS) */}
+      {modalExclusao.show && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-[110] animate-in fade-in">
+          <div className="bg-white dark:bg-brand-cardDark p-6 rounded-3xl shadow-2xl w-full max-w-sm border border-red-100 dark:border-red-900/30 animate-in zoom-in-95 flex flex-col items-center text-center">
+            <div className="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/50 flex items-center justify-center text-red-500 mb-4">
+              <FiAlertTriangle size={24} />
+            </div>
+            <h3 className="text-xl font-bold mb-2">Excluir anotação?</h3>
+            <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
+              Esta ação não pode ser desfeita. A anotação será apagada permanentemente do seu diário.
+            </p>
+            <div className="flex gap-3 w-full">
+              <button 
+                onClick={() => setModalExclusao({ show: false, id: null })}
+                className="flex-1 py-2.5 rounded-xl text-gray-600 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button 
+                onClick={confirmarExclusao}
+                className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-medium transition-colors shadow-lg shadow-red-500/30"
+              >
+                Sim, excluir
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -193,20 +239,25 @@ export default function DiarioAprendizagem() {
               <p className="text-gray-500 dark:text-gray-400 text-xs mt-1">Modificado em: {formatarData(nota.dataAtualizacao)}</p>
               
               <div 
-                className="text-sm mt-4 text-gray-600 dark:text-gray-300 line-clamp-4 prose prose-sm dark:prose-invert max-w-none"
+                className="text-sm mt-4 text-gray-600 dark:text-gray-300 line-clamp-4 max-w-none [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:text-xl [&_h2]:font-bold [&_h3]:text-lg [&_h3]:font-bold [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4"
                 dangerouslySetInnerHTML={{ __html: nota.conteudo }}
               />
             </div>
 
             <div className="flex justify-end gap-1 mt-6 pt-3 border-t border-gray-100 dark:border-gray-800">
               <button 
-                onClick={() => handleAbrirEditar(nota)} 
+                onClick={() => {
+                  setEditId(nota.id);
+                  setTitulo(nota.titulo);
+                  setConteudo(nota.conteudo);
+                  setShowEditor(true);
+                }} 
                 className="p-2 text-brand-lightBlue hover:bg-blue-50 dark:hover:bg-blue-950 rounded-xl transition-colors"
               >
                 <FiEdit2 size={15} />
               </button>
               <button 
-                onClick={() => handleExcluir(nota.id)} 
+                onClick={() => solicitarExclusao(nota.id)} 
                 className="p-2 text-feedback-danger hover:bg-red-50 dark:hover:bg-red-950 rounded-xl transition-colors"
               >
                 <FiTrash2 size={15} />
@@ -226,7 +277,7 @@ export default function DiarioAprendizagem() {
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 fade-in">
           <form 
             onSubmit={handleSalvar} 
-            className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft w-full max-w-3xl h-[85vh] flex flex-col justify-between border border-gray-100 dark:border-gray-800 animate-in fade-in zoom-in-95"
+            className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft w-full max-w-4xl h-[85vh] flex flex-col justify-between border border-gray-100 dark:border-gray-800 animate-in fade-in zoom-in-95"
           >
             <div className="space-y-4 flex-1 flex flex-col overflow-hidden">
               <h2 className="text-xl font-bold">{editId ? 'Editar Anotação' : 'Nova Anotação no Diário'}</h2>
@@ -237,16 +288,11 @@ export default function DiarioAprendizagem() {
                 required 
                 value={titulo} 
                 onChange={e => setTitulo(e.target.value)} 
-                className="text-base font-semibold"
+                className="text-lg font-semibold border-none bg-gray-50 dark:bg-gray-800/50 focus:ring-1 rounded-xl"
               />
 
-              {/* 🌟 Nosso Jodit configurado, limpo e à prova de bugs */}
-              <div className="flex-1 overflow-hidden border border-gray-200 dark:border-gray-700 rounded-xl bg-white text-black">
-                <JoditEditor
-                  value={conteudo}
-                  config={configuracaoJodit}
-                  onChange={newContent => setConteudo(newContent)}
-                />
+              <div className="flex-1 overflow-hidden flex flex-col">
+                <EditorGoogleDocs conteudo={conteudo} setConteudo={setConteudo} />
               </div>
             </div>
 

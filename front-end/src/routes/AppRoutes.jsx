@@ -14,15 +14,12 @@ import RegistroEstudos from '../views/RegistroEstudos';
 import DiarioAprendizagem from '../views/DiarioAprendizagem';
 import Calendario from '../views/Calendario';
 import Estatisticas from '../views/Estatisticas';
-import Conquistas from '../views/Conquistas';
 import Historico from '../views/Historico';
-import Perfil from '../views/Perfil';
 import Configuracoes from '../views/Configuracoes';
 
 export default function AppRoutes() {
   const { user } = useApp();
 
-  // Protetor de rotas privadas
   const PrivateRoute = ({ children }) => {
     return user?.nome || user?.email ? children : <Navigate to="/login" replace />;
   };
@@ -35,7 +32,6 @@ export default function AppRoutes() {
         <Route path="/cadastro" element={<Cadastro />} />
         <Route path="/onboarding" element={<PrivateRoute><Onboarding /></PrivateRoute>} />
         
-        {/* Rotas internas dentro do Menu Lateral */}
         <Route path="/app" element={<PrivateRoute><DashboardLayout /></PrivateRoute>}>
           <Route index element={<Dashboard />} />
           <Route path="metas" element={<Metas />} />
@@ -44,9 +40,7 @@ export default function AppRoutes() {
           <Route path="diario" element={<DiarioAprendizagem />} />
           <Route path="calendario" element={<Calendario />} />
           <Route path="estatisticas" element={<Estatisticas />} />
-          <Route path="conquistas" element={<Conquistas />} />
           <Route path="historico" element={<Historico />} />
-          <Route path="perfil" element={<Perfil />} />
           <Route path="configuracoes" element={<Configuracoes />} />
         </Route>
       </Routes>

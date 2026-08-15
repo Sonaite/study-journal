@@ -9,29 +9,22 @@ export default function Habitos() {
   const [novoHabitoNome, setNovoHabitoNome] = useState('');
   const [carregando, setCarregando] = useState(true);
 
-  // 🗓️ GERAÇÃO DINÂMICA DOS DIAS DA SEMANA (Domingo a Sábado) - Corrigido para String Pura
+  // 🗓️ GERAÇÃO DINÂMICA DA JANELA DESLIZANTE (Últimos 7 dias a partir de hoje)
   const obterUltimosDias = () => {
     const dias = [];
-    const hoje = new Date();
-    const diaSemanaAtual = hoje.getDay(); 
-    
-    const domingo = new Date(hoje);
-    domingo.setDate(hoje.getDate() - diaSemanaAtual);
-
     const nomesDias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
-    for (let i = 0; i < 7; i++) {
-      const dataFoco = new Date(domingo);
-      dataFoco.setDate(domingo.getDate() + i);
+    for (let i = 6; i >= 0; i--) {
+      const dataFoco = new Date();
+      dataFoco.setDate(dataFoco.getDate() - i);
 
-      // 🌟 Extração manual pura do ano, mês e dia para evitar conversões automáticas de fuso horário
       const ano = dataFoco.getFullYear();
       const mes = String(dataFoco.getMonth() + 1).padStart(2, '0');
       const dia = String(dataFoco.getDate()).padStart(2, '0');
       const isoLocal = `${ano}-${mes}-${dia}`;
 
       dias.push({
-        diaNome: nomesDias[i],
+        diaNome: nomesDias[dataFoco.getDay()],
         iso: isoLocal
       });
     }
@@ -62,6 +55,13 @@ export default function Habitos() {
     e.preventDefault();
     if (!novoHabitoNome.trim()) return;
 
+    // Validação para evitar duplicatas com o mesmo nome
+    const jaExiste = habitos.some(h => h.nome.toLowerCase() === novoHabitoNome.trim().toLowerCase());
+    if (jaExiste) {
+      alert("Você já tem um hábito com esse nome! Continue usando o que já está na lista.");
+      return;
+    }
+
     try {
       const dadosNovoHabito = {
         nome: novoHabitoNome,
@@ -79,7 +79,6 @@ export default function Habitos() {
     }
   };
 
-  // 🟢 ALTERNAR DIA: Modificado para atualizar a cor visual imediatamente na tela!
   const handleAlternarDia = async (e, habitoId, dataFormatada) => {
     if (e) {
       e.preventDefault();
@@ -87,10 +86,8 @@ export default function Habitos() {
     }
 
     try {
-      // 🚀 1. Envia para o banco de dados
       await habitoService.alternarDia(habitoId, dataFormatada);
       
-      // 🚀 2. Atualiza os dados locais imediatamente para pintar a bolinha sem depender do tempo de resposta
       setHabitos(prevHabitos => 
         prevHabitos.map(hab => {
           if (hab.id === habitoId) {
@@ -98,10 +95,8 @@ export default function Habitos() {
             
             let novosRegistros = hab.registros ? [...hab.registros] : [];
             if (possuiRegistro) {
-              // Se já tinha, remove (virou cinza)
               novosRegistros = novosRegistros.filter(reg => !String(reg.data).startsWith(dataFormatada));
             } else {
-              // Se não tinha, adiciona (virou verde)
               novosRegistros.push({ data: dataFormatada });
             }
             return { ...hab, registros: novosRegistros };
@@ -109,7 +104,6 @@ export default function Habitos() {
           return hab;
         })
       );
-
     } catch (error) {
       alert("Erro ao atualizar o dia do hábito.");
     }
@@ -173,7 +167,6 @@ export default function Habitos() {
                   </td>
                   
                   {ultimosDias.map(dia => {
-                    // 🌟 COMPARAÇÃO BLINDADA CONTRA FUSO HORÁRIO: Compara se o começo do texto da data bate
                     const concluido = hab.registros?.some(reg => String(reg.data).startsWith(dia.iso));
                     
                     return (

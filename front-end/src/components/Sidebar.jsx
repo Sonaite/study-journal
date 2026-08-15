@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import {
@@ -9,21 +9,21 @@ import {
   FiCalendar,
   FiBarChart2,
   FiClock,
-  FiUser,
   FiSettings,
   FiChevronLeft,
   FiMenu,
-  FiAward,
   FiBookOpen,
-  FiLogOut
+  FiLogOut,
+  FiUser
 } from 'react-icons/fi';
 
 export default function Sidebar({ isOpen, setIsOpen }) {
   const navigate = useNavigate();
-  const { resetDados } = useApp();
+  const { user, logout } = useApp();
+  const [menuAberto, setMenuAberto] = useState(false);
 
   const handleLogout = () => {
-    resetDados();
+    if (logout) logout();
     navigate('/login', { replace: true });
   };
 
@@ -35,14 +35,11 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     { path: '/app/diario', name: 'Diário', icon: <FiBookOpen /> },
     { path: '/app/calendario', name: 'Calendário', icon: <FiCalendar /> },
     { path: '/app/estatisticas', name: 'Estatísticas', icon: <FiBarChart2 /> },
-    { path: '/app/conquistas', name: 'Conquistas', icon: <FiAward /> },
     { path: '/app/historico', name: 'Histórico', icon: <FiActivity /> },
-    { path: '/app/perfil', name: 'Perfil', icon: <FiUser /> },
-    { path: '/app/configuracoes', name: 'Configurações', icon: <FiSettings /> },
   ];
 
   return (
-    <div className={`${isOpen ? 'w-64' : 'w-20'} bg-white dark:bg-brand-cardDark border-r border-gray-100 dark:border-gray-800 transition-all duration-300 flex flex-col justify-between`}>
+    <div className={`${isOpen ? 'w-64' : 'w-20'} bg-white dark:bg-brand-cardDark border-r border-gray-100 dark:border-gray-800 transition-all duration-300 flex flex-col justify-between relative`}>
       <div>
         {/* Header da Sidebar */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-gray-100 dark:border-gray-800">
@@ -74,19 +71,82 @@ export default function Sidebar({ isOpen, setIsOpen }) {
               {isOpen && <span className="truncate">{item.name}</span>}
             </NavLink>
           ))}
-
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-4 px-3 py-3 rounded-xl transition-all font-medium text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20"
-          >
-            <span className="text-lg"><FiLogOut /></span>
-            {isOpen && <span className="truncate">Sair</span>}
-          </button>
         </nav>
       </div>
 
-      <div className="p-4 border-t border-gray-100 dark:border-gray-800 text-center text-xs text-gray-400">
-        {isOpen && <p>TCC © 2026</p>}
+      {/* ================= RODAPÉ: MENU FLUTUANTE DE PERFIL ================= */}
+      <div className="p-3 border-t border-gray-100 dark:border-gray-800 relative">
+        
+        {menuAberto && (
+          <div className="fixed inset-0 z-40" onClick={() => setMenuAberto(false)}></div>
+        )}
+
+        {menuAberto && isOpen && (
+          <div className="absolute bottom-full left-3 right-3 mb-2 bg-white dark:bg-[#1e1e1e] border border-gray-200 dark:border-gray-700 rounded-2xl shadow-xl z-50 overflow-hidden animate-in fade-in slide-in-from-bottom-2">
+            
+            <div className="p-3 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-brand-blue text-white flex items-center justify-center font-bold flex-shrink-0 text-sm">
+                {user?.nome ? user.nome.charAt(0).toUpperCase() : 'U'}
+              </div>
+              <div className="overflow-hidden">
+                <p className="text-xs font-bold truncate text-gray-800 dark:text-gray-100">
+                  {user?.nome || 'Estudante'}
+                </p>
+                <p className="text-[10px] text-gray-400 truncate">
+                  {user?.email || 'estudante@eduhabits.com'}
+                </p>
+              </div>
+            </div>
+
+            <div className="p-1.5 space-y-0.5">
+              <button 
+                onClick={() => {
+                  setMenuAberto(false);
+                  navigate('/app/configuracoes');
+                }}
+                className="w-full flex items-center gap-3 px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl transition-colors"
+              >
+                <FiSettings size={15} /> Configurações
+              </button>
+            </div>
+
+            <div className="p-1.5 border-t border-gray-100 dark:border-gray-800">
+              <button 
+                onClick={handleLogout}
+                className="w-full flex items-center gap-3 px-3 py-2 text-xs font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-xl transition-colors"
+              >
+                <FiLogOut size={15} /> Sair da conta
+              </button>
+            </div>
+          </div>
+        )}
+
+        <button 
+          onClick={() => {
+            if (isOpen) {
+              setMenuAberto(!menuAberto);
+            } else {
+              setIsOpen(true);
+            }
+          }}
+          className={`w-full flex items-center gap-3 p-2 rounded-xl transition-colors ${
+            menuAberto ? 'bg-gray-100 dark:bg-gray-800' : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
+          }`}
+        >
+          <div className="w-8 h-8 rounded-full bg-brand-blue/10 dark:bg-blue-900/30 text-brand-blue dark:text-blue-400 flex items-center justify-center font-bold text-sm flex-shrink-0">
+            {user?.nome ? user.nome.charAt(0).toUpperCase() : <FiUser />}
+          </div>
+          
+          {isOpen && (
+            <div className="text-left flex-1 overflow-hidden">
+              <p className="text-xs font-bold text-gray-700 dark:text-gray-200 truncate">
+                {user?.nome || 'Meu Perfil'}
+              </p>
+              <p className="text-[10px] text-gray-400 truncate">Gerenciar Conta</p>
+            </div>
+          )}
+        </button>
+
       </div>
     </div>
   );

@@ -8,5 +8,12 @@ export const estudoService = {
   listarPorUsuario: async (usuarioId) => {
     const response = await api.get(`/registros/usuario/${usuarioId}`);
     return response?.data !== undefined ? response.data : response;
+  },
+
+  // 🌟 NOVO: O método de excluir que faltava para a lixeira funcionar!
+     excluir: async (id) => {
+    const response = await api.delete(`/registros/${id}`);
+    return response?.data !== undefined ? response.data : response;
   }
 };
+
