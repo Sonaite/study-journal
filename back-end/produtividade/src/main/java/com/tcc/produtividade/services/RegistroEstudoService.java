@@ -22,10 +22,15 @@ public class RegistroEstudoService {
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
         
         registro.setUsuario(usuario);
+        
         return registroRepository.save(registro);
     }
 
     public List<RegistroEstudo> listarPorUsuario(Long usuarioId) {
         return registroRepository.findByUsuarioId(usuarioId);
+    }
+
+    public void excluirPorId(Long id) {
+        registroRepository.deleteById(id);
     }
 }

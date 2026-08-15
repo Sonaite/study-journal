@@ -36,4 +36,10 @@ public class RegistroEstudoController {
     public ResponseEntity<List<RegistroEstudo>> listarPorUsuario(@PathVariable Long usuarioId) {
         return ResponseEntity.ok(registroService.listarPorUsuario(usuarioId));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        registroService.excluirPorId(id); 
+        return ResponseEntity.noContent().build();
+    }
 }
