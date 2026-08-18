@@ -16,7 +16,6 @@ import java.util.List;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    // Mantém a compatibilidade com o service de usuários para criptografia
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -25,11 +24,11 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Permite o React conectar
-            .csrf(csrf -> csrf.disable()) // Desabilita o CSRF para aceitar POST/PUT/DELETE sem problemas
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                // ➔ LIBERA TUDO DA API: Qualquer rota que comece com /api/ fica 100% acessível para testes do Front
-                .requestMatchers("/api/**").permitAll() 
+                // 🌟 CORREÇÃO: /error adicionado para evitar que falhas no Java virem erro 403
+                .requestMatchers("/api/**", "/error").permitAll() 
                 .anyRequest().authenticated()
             );
         
@@ -39,10 +38,9 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // Mantém as suas portas configuradas do React (5174 e 5178) livres de bloqueio de CORS
-        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:5174", "http://localhost:5178","http://localhost:5175")); 
+        configuration.setAllowedOriginPatterns(List.of("*")); 
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
         
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

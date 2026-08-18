@@ -2,14 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement } from 'chart.js';
 import { Bar, Pie } from 'react-chartjs-2';
 import { useApp } from '../context/AppContext';
-import { estudoService } from '../services/estudoService'; // 🌟 Conectado ao BD
+import { estudoService } from '../services/estudoService'; 
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend);
 
 export default function Estatisticas() {
   const { user } = useApp();
   
-  // 🌟 Estados para guardar os dados reais do Java
   const [horasPorDisciplina, setHorasPorDisciplina] = useState({});
   const [carregando, setCarregando] = useState(true);
 
@@ -19,13 +18,11 @@ export default function Estatisticas() {
 
       try {
         setCarregando(true);
-        // Busca todos os registros de estudo do usuário no BD
         const resposta = await estudoService.listarPorUsuario(user.id);
         const registros = Array.isArray(resposta) ? resposta : [];
 
-        // 🌟 MATEMÁTICA: Agrupa e soma as horas de disciplinas iguais
         const agrupamento = registros.reduce((acumulador, registro) => {
-          const nomeDisciplina = registro.disciplina || 'Outros';
+          const nomeDisciplina = registro.disciplinaNome || 'Outros';
           const tempo = Number(registro.tempoEstudado) || 0;
 
           if (!acumulador[nomeDisciplina]) {
@@ -45,22 +42,45 @@ export default function Estatisticas() {
     };
 
     buscarEstatisticas();
-  }, [user?.id]); // Recarrega sempre que entrar na tela
+  }, [user?.id]); 
 
-  // 🌟 Configuração dinâmica dos Gráficos com base no Banco de Dados
   const labelsGráfico = Object.keys(horasPorDisciplina);
   const dadosGrafico = Object.values(horasPorDisciplina);
 
   const dadosDisciplinas = {
     labels: labelsGráfico,
     datasets: [{
-      label: 'Horas Dedicadas',
+      label: 'Tempo Dedicado',
       data: dadosGrafico,
-      // Paleta com mais cores caso ele cadastre muitos assuntos
       backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#14B8A6', '#F97316'],
       borderRadius: 8,
       borderWidth: 0
     }]
+  };
+
+  // 🌟 MÁGICA AQUI: Converte os decimais de volta para um texto bonito
+  const formatarTooltip = (valorDecimal) => {
+    const totalMinutos = Math.round(valorDecimal * 60);
+    if (totalMinutos < 60) return `${totalMinutos} min`;
+    
+    const h = Math.floor(totalMinutos / 60);
+    const m = totalMinutos % 60;
+    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  };
+
+  // 🌟 CONFIGURAÇÃO PARA FORÇAR O GRÁFICO A USAR A TRADUÇÃO
+  const opcoesGrafico = {
+    responsive: true,
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: (context) => {
+            const valorDecimal = context.raw || 0;
+            return ` Tempo: ${formatarTooltip(valorDecimal)}`;
+          }
+        }
+      }
+    }
   };
 
   const temDados = labelsGráfico.length > 0;
@@ -79,9 +99,10 @@ export default function Estatisticas() {
           
           {/* Gráfico de Barras */}
           <div className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft border border-gray-100 dark:border-gray-800">
-            <h3 className="text-lg font-bold mb-4">Tempo Estudado por Disciplina (Horas)</h3>
+            <h3 className="text-lg font-bold mb-4">Tempo Estudado por Disciplina</h3>
             {temDados ? (
-              <Bar data={dadosDisciplinas} />
+              // 🌟 Inserindo as opções personalizadas
+              <Bar data={dadosDisciplinas} options={opcoesGrafico} />
             ) : (
               <p className="text-gray-400 text-center py-10 font-medium">Lance estudos no histórico para gerar os gráficos.</p>
             )}
@@ -92,7 +113,8 @@ export default function Estatisticas() {
             <h3 className="text-lg font-bold mb-4">Distribuição de Foco</h3>
             {temDados ? (
               <div className="max-w-[300px] mx-auto pb-4">
-                <Pie data={dadosDisciplinas} />
+                {/* 🌟 Inserindo as opções personalizadas */}
+                <Pie data={dadosDisciplinas} options={opcoesGrafico} />
               </div>
             ) : (
               <p className="text-gray-400 text-center py-10 font-medium">Dados insuficientes.</p>

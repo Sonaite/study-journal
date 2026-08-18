@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.ToString;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity 
 @Table(name = "usuarios") 
@@ -22,7 +23,6 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY) 
     private Long id;
 
-    // 🌟 ALTERADO: de 'boolean' para 'Boolean' (Maiúsculo) para evitar o erro de JSON Parse
     @Column(name = "onboarding_complete", nullable = false)
     @JsonProperty("onboardingComplete") 
     private Boolean onboardingComplete = false; 
@@ -51,12 +51,27 @@ public class User {
     @JsonProperty("dataCadastro")
     private LocalDateTime dataCadastro;
 
+    // 🌟 RELACIONAMENTOS EM CASCATA PARA EXCLUSÃO DA CONTA (Apaga tudo vinculado ao usuário automaticamente)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Anotacao> anotacoes;
+
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Disciplina> disciplinas;
+
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Habito> habitos;
+
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Meta> metas;
+
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<RegistroEstudo> registrosEstudo;
+
     @PrePersist 
     protected void onCreate() {
         if (this.dataCadastro == null) {
             this.dataCadastro = LocalDateTime.now(); 
         }
-        // Garante que se o valor vier nulo do front, o banco salva como falso
         if (this.onboardingComplete == null) {
             this.onboardingComplete = false;
         }

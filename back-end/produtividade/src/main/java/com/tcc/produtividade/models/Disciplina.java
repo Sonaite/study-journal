@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.List; // 🌟 IMPORTADO
 
 @Getter
 @Setter
@@ -22,6 +23,11 @@ public class Disciplina {
     @JoinColumn(name = "usuario_id", nullable = false)
     @JsonIgnore
     private User usuario;
+
+    // 🌟 ADICIONADO: Mapeia os registros de estudo vinculados a esta disciplina
+    @OneToMany(mappedBy = "disciplina", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<RegistroEstudo> registrosEstudo;
 
     public Long getUsuarioId() {
         return usuario != null ? usuario.getId() : null;

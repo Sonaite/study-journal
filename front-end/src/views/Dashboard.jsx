@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { metaService } from '../services/metaService';
-import { estudoService } from '../services/estudoService'; // 🌟 Adicionado o serviço de estudo
+import { estudoService } from '../services/estudoService'; 
 import ProgressBar from '../components/ProgressBar';
-import { FiAward, FiZap, FiClock, FiCheckCircle, FiLoader } from 'react-icons/fi';
+import { FiAward, FiClock, FiCheckCircle, FiLoader } from 'react-icons/fi';
 
 export default function Dashboard() {
   const { user } = useApp();
@@ -20,8 +20,6 @@ export default function Dashboard() {
   // Controle de carregamento
   const [carregando, setCarregando] = useState(true);
 
-  // Removido o stats do hook useEvolution, pois agora pegamos do BD
-
   useEffect(() => {
     let isMounted = true; 
 
@@ -34,7 +32,6 @@ export default function Dashboard() {
       try {
         if (isMounted) setCarregando(true);
         
-        // 🌟 Faz as duas buscas (Metas e Estudos) ao mesmo tempo para ficar mais rápido!
         const [respostaMetas, respostaEstudos] = await Promise.all([
           metaService.listarPorUsuario(user.id),
           estudoService.listarPorUsuario(user.id)
@@ -56,16 +53,13 @@ export default function Dashboard() {
           : [];
 
         if (registros.length > 0) {
-          // Calcula total de horas e agrupa por matéria
           let horasTotais = 0;
           const mapaDisciplinas = {};
-          
-          // Precisamos descobrir quantos dias diferentes o usuário estudou
           const diasUnicos = new Set();
 
           registros.forEach(reg => {
             const horas = Number(reg.tempoEstudado) || 0;
-            const nome = reg.disciplina || 'Outros';
+            const nome = reg.disciplinaNome || 'Outros';
             
             horasTotais += horas;
             
@@ -77,11 +71,10 @@ export default function Dashboard() {
             mapaDisciplinas[nome] += horas;
           });
 
-          // Média = Horas Totais / Quantidade de Dias que ele registrou estudo
+          // 🌟 Mantemos o número com precisão total no estado em vez de cortar com toFixed()
           const totalDias = diasUnicos.size > 0 ? diasUnicos.size : 1;
-          setMediaHorasDiarias((horasTotais / totalDias).toFixed(1));
+          setMediaHorasDiarias(horasTotais / totalDias);
 
-          // Acha a disciplina com mais horas
           let materiaTop = 'Nenhuma';
           let maxHoras = -1;
           for (const [materia, horas] of Object.entries(mapaDisciplinas)) {
@@ -134,6 +127,19 @@ export default function Dashboard() {
     return !isConcluida && (metaTotal === 0 || jaRealizado < metaTotal);
   });
 
+  // 🌟 MÁGICA AQUI: Função que traduz o decimal da média diária para texto legível
+  const formatarTempoLegivel = (valorDecimal) => {
+    const tempoNum = Number(valorDecimal) || 0;
+    if (tempoNum === 0) return '0h';
+
+    const totalMinutos = Math.round(tempoNum * 60);
+    if (totalMinutos < 60) return `${totalMinutos}m`;
+    
+    const h = Math.floor(totalMinutos / 60);
+    const m = totalMinutos % 60;
+    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  };
+
   return (
     <div className="fade-in space-y-6 p-6">
       <div className="flex flex-col md:flex-row md:justify-between md:items-center bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft border border-gray-100 dark:border-gray-800">
@@ -141,16 +147,15 @@ export default function Dashboard() {
           <h1 className="text-2xl font-bold">Olá, {user?.nome || 'Estudante'}! 👋</h1>
           <p className="text-gray-500 dark:text-gray-400">Pronto para bater as metas de hoje?</p>
         </div>
-        
-        {/* Placeholder para a Streak (Sequência). Você pode integrar depois com a API de Hábitos, se houver */}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft border border-gray-100 dark:border-gray-800 flex items-center justify-between">
           <div>
             <p className="text-gray-400 text-sm font-medium">Média Horas/Dia</p>
+            {/* 🌟 Aplicando a formatação no display */}
             <h3 className="text-3xl font-bold mt-1">
-              {carregando ? '...' : `${mediaHorasDiarias}h`}
+              {carregando ? '...' : formatarTempoLegivel(mediaHorasDiarias)}
             </h3>
           </div>
           <div className="p-4 bg-blue-50 dark:bg-blue-950/50 text-brand-lightBlue rounded-2xl"><FiClock size={24} /></div>

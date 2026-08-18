@@ -1,6 +1,16 @@
 // src/services/api.js
 
-const API_BASE_URL = 'http://localhost:8080/api';
+// Detecta automaticamente se está acessando via IP da rede ou localhost
+const getApiBaseUrl = () => {
+  const hostname = window.location.hostname;
+  // Se o hostname não for localhost (ex: é 192.168.1.7), usa ele com a porta 8080
+  if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
+    return `http://${hostname}:8080/api`;
+  }
+  return 'http://localhost:8080/api';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 /**
  * Função utilitária global para lidar com requisições HTTP de forma padronizada.

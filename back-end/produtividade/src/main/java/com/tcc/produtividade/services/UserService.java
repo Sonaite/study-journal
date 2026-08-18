@@ -5,6 +5,7 @@ import com.tcc.produtividade.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.Map;
 
 @Service
@@ -23,8 +24,6 @@ public class UserService {
 
         if (payload.containsKey("nome")) usuario.setNome((String) payload.get("nome"));
         if (payload.containsKey("curso")) usuario.setCurso((String) payload.get("curso"));
-        
-        // Se você adicionou metaHoras no banco, coloque aqui também!
         
         return userRepository.save(usuario);
     }
@@ -45,9 +44,12 @@ public class UserService {
     }
 
     // 3. Excluir Conta
+    @Transactional
     public void excluirConta(Long id) {
-        // Como o Hibernate faz cascata (se configurado), apagar o usuário
-        // apagará também os registros, metas e hábitos atrelados a ele.
-        userRepository.deleteById(id);
+        User usuario = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
+        
+        // Deleta o usuário e executa o cascade para limpar todos os dados vinculados
+        userRepository.delete(usuario);
     }
 }

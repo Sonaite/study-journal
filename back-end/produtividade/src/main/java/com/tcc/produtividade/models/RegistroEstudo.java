@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty; // 🌟 IMPORT ADICIONADO
 import java.time.LocalDate;
 
 @Getter
@@ -16,19 +17,22 @@ public class RegistroEstudo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String disciplina;
+    // 🌟 Mantém o JsonIgnore para evitar o erro de loop infinito
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "disciplina_id", nullable = false)
+    @JsonIgnore
+    private Disciplina disciplina;
 
     @Column(nullable = false)
     private LocalDate data;
 
     @Column(name = "tempo_estudado", nullable = false)
-    private Double tempoEstudado; // Salva as horas em formato decimal (ex: 1.5)
+    private Double tempoEstudado; 
 
     private String dificuldade;
 
     @Column(name = "duracao_real")
-    private String duracaoReal; // Salva o tempo formatado (ex: 01:30:00)
+    private String duracaoReal; 
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "usuario_id", nullable = false)
@@ -37,5 +41,11 @@ public class RegistroEstudo {
 
     public Long getUsuarioId() {
         return usuario != null ? usuario.getId() : null;
+    }
+
+    //  Cria o campo virtual que o React vai ler
+    @JsonProperty("disciplinaNome")
+    public String getDisciplinaNome() {
+        return disciplina != null ? disciplina.getNome() : "Geral";
     }
 }

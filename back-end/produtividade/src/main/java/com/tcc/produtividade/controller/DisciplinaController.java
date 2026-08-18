@@ -10,7 +10,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/disciplinas")
-@CrossOrigin(origins = "*")
+// 🌟 CORREÇÃO: @CrossOrigin removido
 public class DisciplinaController {
 
     @Autowired

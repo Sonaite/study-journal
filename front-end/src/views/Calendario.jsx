@@ -41,6 +41,18 @@ export default function Calendario() {
 
   const nomeMes = dataAtual.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
+  // 🌟 MÁGICA AQUI: Converte os decimais para um texto bonito no calendário
+  const formatarTempoCalendario = (valorDecimal) => {
+    const tempoNum = Number(valorDecimal) || 0;
+    const totalMinutos = Math.round(tempoNum * 60);
+    
+    if (totalMinutos < 60) return `${totalMinutos}m`;
+    
+    const h = Math.floor(totalMinutos / 60);
+    const m = totalMinutos % 60;
+    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  };
+
   return (
     <div className="p-6 space-y-6 fade-in max-w-6xl mx-auto">
       {/* Cabeçalho do Calendário */}
@@ -71,10 +83,8 @@ export default function Calendario() {
               return <div key={`vazio-${idx}`} className="h-28 rounded-2xl bg-transparent"></div>;
             }
 
-            // 🌟 Pega TODOS os estudos do dia (ex: Inglês e Concurso)
             const estudosDoDia = estudos.filter(e => String(e.data).startsWith(isoData));
             
-            // 🌟 Pega quantos hábitos foram cumpridos neste dia
             const habitosDoDia = habitos.filter(h => 
               h.registros?.some(r => String(r.data).startsWith(isoData))
             );
@@ -97,7 +107,6 @@ export default function Calendario() {
                     {diaNumero}
                   </span>
                   
-                  {/* Se concluiu hábitos, mostra um badge verde */}
                   {habitosDoDia.length > 0 && (
                     <span className="text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 px-1.5 py-0.5 rounded-md font-bold flex items-center gap-0.5" title={`${habitosDoDia.length} hábito(s) cumprido(s)`}>
                       <FiCheck size={10} /> {habitosDoDia.length}
@@ -110,7 +119,10 @@ export default function Calendario() {
                   {estudosDoDia.map((est, i) => (
                     <div key={i} className="text-[10px] bg-brand-blue/10 dark:bg-blue-900/40 text-brand-blue dark:text-blue-300 px-1.5 py-0.5 rounded font-semibold truncate flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-brand-blue"></span>
-                      <span className="truncate">{est.disciplina} ({est.tempoEstudado}h)</span>
+                      {/* 🌟 CORREÇÃO AQUI: Passando o número pela nossa nova função de formatação */}
+                      <span className="truncate">
+                        {est.disciplinaNome || 'Geral'} ({formatarTempoCalendario(est.tempoEstudado)})
+                      </span>
                     </div>
                   ))}
                 </div>

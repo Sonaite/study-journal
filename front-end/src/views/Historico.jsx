@@ -96,9 +96,9 @@ export default function Historico() {
     return 'Data não informada';
   };
 
-  // Filtra o histórico com base no que o usuário digita na busca
+  // 🌟 Lendo disciplinaNome
   const historicoFiltrado = historico.filter(reg =>
-    (reg.disciplina || '').toLowerCase().includes(busca.toLowerCase())
+    (reg.disciplinaNome || '').toLowerCase().includes(busca.toLowerCase())
   );
 
   return (
@@ -205,8 +205,9 @@ export default function Historico() {
                     <FiClock size={22} />
                   </div>
                   <div>
+                    {/* 🌟 Lendo disciplinaNome */}
                     <h3 className="font-bold text-base text-gray-800 dark:text-gray-100">
-                      {reg.disciplina || 'Estudo Geral'}
+                      {reg.disciplinaNome || 'Estudo Geral'}
                     </h3>
                     <p className="text-xs text-gray-400 font-medium mt-0.5">
                       {formatarDataSegura(reg.data)}

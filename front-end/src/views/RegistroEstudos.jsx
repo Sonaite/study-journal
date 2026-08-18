@@ -1,23 +1,33 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { estudoService } from '../services/estudoService';
 import { disciplinaService } from '../services/disciplinaService';
-import { FiPlay, FiSquare, FiCheck, FiX, FiSettings, FiPlus, FiTrash2, FiCalendar } from 'react-icons/fi'; // 🌟 FiSettings adicionado
+import { FiPlay, FiPause, FiSquare, FiCheck, FiX, FiSettings, FiPlus, FiTrash2, FiCalendar, FiAlertTriangle, FiCheckCircle, FiInfo } from 'react-icons/fi';
 
 export default function RegistroEstudo() {
   const { user } = useApp();
 
-  // Lista de matérias vindo DIRETO DO BANCO DE DADOS
+  const audioRef = useRef(null);
+
+  // Estados principais
   const [materiasObjeto, setMateriasObjeto] = useState([]); 
+  const [disciplinaIdSelecionada, setDisciplinaIdSelecionada] = useState('');
   
-  // Estados do Cronômetro Ativo
+  // Estados do Cronômetro
   const [isAtivo, setIsAtivo] = useState(false);
   const [segundos, setSegundos] = useState(0);
-
-  // Seleção
-  const [materiaSelecionada, setMateriaSelecionada] = useState('');
-  const [dificuldade, setDificuldade] = useState('Normal');
   
+  // Estados da Meta
+  const [metaSegundos, setMetaSegundos] = useState(0);
+  const [metaInputMinutos, setMetaInputMinutos] = useState(''); 
+  const [alarmeTocou, setAlarmeTocou] = useState(false);
+  const [isFinalizando, setIsFinalizando] = useState(false);
+
+  // 🌟 NOVOS ESTADOS PARA FEEDBACK VISUAL (Toast e Modal de Exclusão)
+  const [toast, setToast] = useState({ show: false, texto: '', tipo: 'success' });
+  const [modalExclusao, setModalExclusao] = useState({ show: false, obj: null });
+
+  const [dificuldade, setDificuldade] = useState('Normal');
   const [isAdicionando, setIsAdicionando] = useState(false);
   const [novaMateria, setNovaMateria] = useState('');
   const [mostrarTodas, setMostrarTodas] = useState(false);
@@ -25,7 +35,7 @@ export default function RegistroEstudo() {
   // Lançamento Manual
   const [modalManual, setModalManual] = useState(false);
   const [manualData, setManualData] = useState(new Date().toISOString().split('T')[0]);
-  const [manualMateria, setManualMateria] = useState('');
+  const [manualDisciplinaId, setManualDisciplinaId] = useState('');
   const [manualHoras, setManualHoras] = useState(0);
   const [manualMinutos, setManualMinutos] = useState(0);
   const [manualDificuldade, setManualDificuldade] = useState('Normal');
@@ -36,11 +46,8 @@ export default function RegistroEstudo() {
     { label: 'Difícil', cor: 'bg-red-100 text-feedback-danger dark:bg-red-950/50' }
   ];
 
-  // Carrega as disciplinas salvas no Banco de Dados ao entrar na tela
   useEffect(() => {
-    if (user?.id) {
-      carregarDisciplinas();
-    }
+    if (user?.id) carregarDisciplinas();
   }, [user?.id]);
 
   const carregarDisciplinas = async () => {
@@ -48,24 +55,62 @@ export default function RegistroEstudo() {
       const resposta = await disciplinaService.listarPorUsuario(user.id);
       const lista = Array.isArray(resposta) ? resposta : [];
       setMateriasObjeto(lista);
-      if (lista.length > 0 && !materiaSelecionada) {
-        setMateriaSelecionada(lista[0].nome);
+      if (lista.length > 0 && !disciplinaIdSelecionada) {
+        setDisciplinaIdSelecionada(lista[0].id);
       }
     } catch (error) {
       console.error("Erro ao carregar disciplinas do banco:", error);
     }
   };
 
-  // Cronômetro
+  // 🌟 Função para disparar a notificação flutuante
+  const mostrarFeedback = (texto, tipo = 'success') => {
+    setToast({ show: true, texto, tipo });
+    setTimeout(() => setToast({ show: false, texto: '', tipo: 'success' }), 3000);
+  };
+
+  // LÓGICA DO CRONÔMETRO
   useEffect(() => {
     let intervalo = null;
     if (isAtivo) {
-      intervalo = setInterval(() => setSegundos(seg => seg + 1), 1000);
-    } else if (!isAtivo && segundos !== 0) {
+      intervalo = setInterval(() => {
+        setSegundos(seg => seg + 1);
+      }, 1000);
+    } else {
       clearInterval(intervalo);
     }
     return () => clearInterval(intervalo);
-  }, [isAtivo, segundos]);
+  }, [isAtivo]);
+
+  // LÓGICA DA META
+  useEffect(() => {
+    if (isAtivo && metaSegundos > 0 && segundos >= metaSegundos) {
+      setIsAtivo(false); 
+      setAlarmeTocou(true); 
+      tocarAlarme(); 
+    }
+  }, [segundos, metaSegundos, isAtivo]);
+
+  const tocarAlarme = () => {
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0; 
+      audioRef.current.play().catch(e => console.log("Áudio bloqueado", e));
+    }
+  };
+
+  const handleIniciarCronometro = () => {
+    if (!disciplinaIdSelecionada) {
+      mostrarFeedback("Cadastre e selecione uma matéria antes!", "danger");
+      return;
+    }
+    if (audioRef.current) {
+      audioRef.current.play().then(() => {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }).catch(e => console.log("Áudio silencioso falhou", e));
+    }
+    setIsAtivo(true);
+  };
 
   const formatarTempo = (totalSegundos) => {
     const h = Math.floor(totalSegundos / 3600);
@@ -75,117 +120,195 @@ export default function RegistroEstudo() {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  // Salva nova disciplina no Banco de Dados Java
+  const handleMetaInputChange = (e) => {
+    const valor = e.target.value;
+    setMetaInputMinutos(valor);
+    const minutosNum = Number(valor);
+    if (minutosNum > 0) {
+      setMetaSegundos(minutosNum * 60);
+    } else {
+      setMetaSegundos(0);
+    }
+  };
+
+  const adicionarTempo = (minutosAdicionais) => {
+    setMetaSegundos(prev => prev + (minutosAdicionais * 60));
+    setAlarmeTocou(false);
+    setIsAtivo(true); 
+  };
+
   const handleSalvarNova = async () => {
     const limpa = novaMateria.trim();
     if (!limpa || !user?.id) return;
-
     try {
       const criada = await disciplinaService.criar({ nome: limpa, usuarioId: user.id });
       await carregarDisciplinas();
-      setMateriaSelecionada(criada.nome || limpa);
+      setDisciplinaIdSelecionada(criada.id);
       setIsAdicionando(false);
       setNovaMateria('');
+      mostrarFeedback("Nova disciplina criada!", "success");
     } catch (error) {
-      alert("Erro ao salvar disciplina: " + error.message);
+      mostrarFeedback("Erro ao salvar disciplina.", "danger");
     }
   };
 
-  const handleSelecionar = (nomeMat) => {
-    if (isAtivo) return;
-    setMateriaSelecionada(nomeMat);
-    setMostrarTodas(false);
+  // 🌟 NOVA LÓGICA DE EXCLUSÃO DE MATÉRIA
+  const handleSolicitarExclusaoMateria = (matObj, e) => {
+    e.stopPropagation(); // Evita selecionar a matéria ao clicar na lixeira
+    setModalExclusao({ show: true, obj: matObj });
   };
 
-  // Exclui a disciplina do Banco de Dados Java
-  const handleDeleteMateria = async (matObj, e) => {
-    e.stopPropagation();
-    if (!window.confirm(`Deseja excluir "${matObj.nome}" da sua lista?`)) return;
-
+  const confirmarExclusaoMateria = async () => {
     try {
-      await disciplinaService.excluir(matObj.id);
-      const novaLista = materiasObjeto.filter(m => m.id !== matObj.id);
+      await disciplinaService.excluir(modalExclusao.obj.id);
+      const novaLista = materiasObjeto.filter(m => m.id !== modalExclusao.obj.id);
       setMateriasObjeto(novaLista);
-      if (materiaSelecionada === matObj.nome) {
-        setMateriaSelecionada(novaLista[0]?.nome || '');
+      
+      if (disciplinaIdSelecionada === modalExclusao.obj.id) {
+        setDisciplinaIdSelecionada(novaLista[0]?.id || '');
       }
+      
+      setModalExclusao({ show: false, obj: null });
+      mostrarFeedback("Disciplina apagada com sucesso!", "success");
+      
+      // Se era a última matéria, fecha a lista
+      if (novaLista.length === 0) setMostrarTodas(false);
+      
     } catch (error) {
-      alert("Erro ao excluir disciplina: " + error.message);
+      mostrarFeedback("Erro ao excluir: " + error.message, "danger");
+      setModalExclusao({ show: false, obj: null });
     }
   };
 
-  // Salvar Cronômetro no BD
-  const handleFinalizar = async () => {
-    if (!materiaSelecionada) { alert("Adicione e selecione uma matéria primeiro!"); return; }
-    if (segundos < 60) { alert("Estude pelo menos 1 minuto para registrar!"); setIsAtivo(false); setSegundos(0); return; }
+  const handleAbrirFinalizacao = () => {
+    if (segundos < 60) {
+      mostrarFeedback("Estude pelo menos 1 minuto para registrar!", "danger");
+      setIsAtivo(false);
+      setSegundos(0);
+      setMetaSegundos(0);
+      setMetaInputMinutos('');
+      setAlarmeTocou(false);
+      return;
+    }
+    setIsAtivo(false);
+    setIsFinalizando(true);
+  };
 
+  const handleSalvarDefinitivo = async () => {
     const horasEstudadas = (segundos / 3600).toFixed(2);
     const dataHoje = new Date().toISOString().split('T')[0];
 
     try {
       await estudoService.criar({
         data: dataHoje, 
-        disciplina: materiaSelecionada,
+        disciplinaId: Number(disciplinaIdSelecionada),
         tempoEstudado: Number(horasEstudadas), 
         dificuldade: dificuldade,
         duracaoReal: formatarTempo(segundos),
         usuarioId: user.id
       });
       
-      alert(`Sessão salva com sucesso no banco de dados!`);
+      mostrarFeedback(`Sessão salva com sucesso!`, "success"); // 🌟 SUAVIZADO
+      
       setIsAtivo(false); 
       setSegundos(0); 
+      setMetaSegundos(0);
+      setMetaInputMinutos('');
+      setAlarmeTocou(false);
+      setIsFinalizando(false);
       setDificuldade('Normal');
     } catch (error) {
-      alert("Erro ao salvar sessão: " + error.message);
+      mostrarFeedback("Erro ao salvar sessão.", "danger");
     }
   };
 
-  // Salvar Lançamento Manual no BD
   const handleSalvarManual = async (e) => {
     e.preventDefault();
-    const materiaLimpa = manualMateria.trim();
-    
-    if (!materiaLimpa) { alert("Por favor, informe a disciplina."); return; }
-    if (manualHoras === 0 && manualMinutos === 0) { alert("Informe o tempo de estudo."); return; }
+    if (!manualDisciplinaId) { mostrarFeedback("Selecione uma disciplina.", "danger"); return; }
+    if (manualHoras === 0 && manualMinutos === 0) { mostrarFeedback("Informe o tempo.", "danger"); return; }
 
     const totalSegundos = (manualHoras * 3600) + (manualMinutos * 60);
-    const horasEstudadas = (totalSegundos / 3600).toFixed(2);
     const duracaoFormatada = `${manualHoras.toString().padStart(2, '0')}:${manualMinutos.toString().padStart(2, '0')}:00`;
 
     try {
       await estudoService.criar({
         data: manualData,
-        disciplina: materiaLimpa,
-        tempoEstudado: Number(horasEstudadas),
+        disciplinaId: Number(manualDisciplinaId),
+        tempoEstudado: Number((totalSegundos / 3600).toFixed(2)),
         dificuldade: manualDificuldade,
         duracaoReal: duracaoFormatada,
         usuarioId: user.id
       });
-
-      const jaExiste = materiasObjeto.some(m => m.nome.toLowerCase() === materiaLimpa.toLowerCase());
-      if (!jaExiste && user?.id) {
-        await disciplinaService.criar({ nome: materiaLimpa, usuarioId: user.id });
-        await carregarDisciplinas();
-      }
-
-      alert("Registro manual adicionado com sucesso!");
+      
+      mostrarFeedback("Registro manual adicionado!", "success"); // 🌟 SUAVIZADO
+      
       setModalManual(false);
-      setManualMateria(''); setManualHoras(0); setManualMinutos(0); setManualDificuldade('Normal');
+      setManualDisciplinaId(''); setManualHoras(0); setManualMinutos(0); setManualDificuldade('Normal');
     } catch (error) {
-      alert("Erro ao salvar lançamento manual: " + error.message);
+      mostrarFeedback("Erro ao salvar.", "danger");
     }
   };
 
   const top4Materias = materiasObjeto.slice(0, 4);
-  
-  // 🌟 NOVA REGRA: O botão de gerenciar aparece se tiver pelo menos 1 matéria salva
   const temMateriasCadastradas = materiasObjeto.length > 0;
+  const bloqueiaTrocaMateria = isAtivo || segundos > 0;
 
   return (
-    <div className="p-6 space-y-8 fade-in">
+    <div className="p-6 space-y-8 fade-in relative">
       
-      {/* Cabeçalho */}
+      {/* 🌟 TOAST FLUTUANTE DE FEEDBACK */}
+      {toast.show && (
+        <div className="fixed top-6 right-6 z-[100] animate-in slide-in-from-right-8 fade-in duration-300">
+          <div className={`
+            backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold tracking-wide border
+            ${toast.tipo === 'success' 
+              ? 'bg-emerald-500/15 border-emerald-500/20 text-emerald-700 dark:text-emerald-400' 
+              : 'bg-rose-500/15 border-rose-500/20 text-rose-700 dark:text-rose-400'}
+          `}>
+            {toast.tipo === 'success' ? <FiCheckCircle size={18} /> : <FiInfo size={18} />}
+            {toast.texto}
+          </div>
+        </div>
+      )}
+
+      {/* 🌟 MODAL CUSTOMIZADO DE EXCLUSÃO DE DISCIPLINA */}
+      {modalExclusao.show && (
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-[120] animate-in fade-in">
+          <div className="bg-white dark:bg-brand-cardDark p-6 rounded-3xl shadow-2xl w-full max-w-sm border border-red-100 dark:border-red-900/30 animate-in zoom-in-95 flex flex-col items-center text-center">
+            <div className="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/50 flex items-center justify-center text-red-500 mb-4">
+              <FiAlertTriangle size={24} />
+            </div>
+            <h3 className="text-xl font-bold mb-2">Excluir "{modalExclusao.obj?.nome}"?</h3>
+            <p className="text-red-500 dark:text-red-400 text-sm font-bold mb-1">
+              Ação irreversível!
+            </p>
+            <p className="text-gray-500 dark:text-gray-400 text-xs mb-6 px-2">
+              Se você apagar esta disciplina, <b className="text-gray-700 dark:text-gray-200">todo o histórico, estatísticas e calendário</b> vinculados a ela serão apagados permanentemente.
+            </p>
+            <div className="flex gap-3 w-full">
+              <button 
+                onClick={() => setModalExclusao({ show: false, obj: null })}
+                className="flex-1 py-2.5 rounded-xl text-gray-600 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button 
+                onClick={confirmarExclusaoMateria}
+                className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-medium transition-colors shadow-lg shadow-red-500/30"
+              >
+                Apagar Tudo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <audio 
+        ref={audioRef} 
+        src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" 
+        preload="auto" 
+      />
+
       <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold">Registro de Estudos</h1>
@@ -193,90 +316,146 @@ export default function RegistroEstudo() {
         </div>
         <button 
           onClick={() => setModalManual(true)}
-          disabled={isAtivo}
+          disabled={bloqueiaTrocaMateria}
           className="flex items-center justify-center gap-2 text-sm font-bold text-gray-500 hover:text-brand-blue bg-white dark:bg-brand-cardDark px-4 py-2.5 rounded-xl shadow-soft border border-gray-100 dark:border-gray-800 transition-all disabled:opacity-50"
-          title="Esqueceu de registrar? Adicione manualmente."
         >
           <FiCalendar size={18} /> Lançamento Manual
         </button>
       </div>
 
-      {/* ÁREA DO CRONÔMETRO */}
       <div className="bg-white dark:bg-brand-cardDark p-8 rounded-custom shadow-soft border border-gray-100 dark:border-gray-800 text-center flex flex-col items-center">
         
-        <p className="text-sm font-semibold text-gray-400 mb-4">Qual assunto você vai estudar agora?</p>
+        {!isFinalizando ? (
+          <>
+            <p className="text-sm font-semibold text-gray-400 mb-4">
+              {bloqueiaTrocaMateria ? 'Você está estudando:' : 'Qual assunto você vai estudar agora?'}
+            </p>
 
-        {/* CHIPS DINÂMICOS DO BANCO */}
-        <div className="flex flex-wrap justify-center items-center gap-2 mb-4 min-h-[40px]">
-          {top4Materias.map(mat => (
-            <button
-              key={mat.id} onClick={() => handleSelecionar(mat.nome)} disabled={isAtivo}
-              className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                materiaSelecionada === mat.nome ? 'bg-brand-blue text-white shadow-md scale-105' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700'
-              } ${isAtivo ? 'opacity-50 cursor-not-allowed' : ''}`}
-            >
-              {mat.nome}
-            </button>
-          ))}
-
-          {isAdicionando ? (
-            <div className="flex items-center bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900 rounded-full overflow-hidden animate-in fade-in zoom-in-95">
-              <input type="text" autoFocus placeholder="Ex: Física..." value={novaMateria} onChange={e => setNovaMateria(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleSalvarNova()} className="bg-transparent pl-4 py-2 text-sm font-semibold text-purple-900 dark:text-purple-200 focus:outline-none w-32" />
-              <button onClick={handleSalvarNova} className="p-2 text-purple-600 hover:bg-purple-200 transition-colors"><FiCheck size={18} /></button>
-              <button onClick={() => setIsAdicionando(false)} className="p-2 pr-3 text-gray-400 hover:text-red-500 transition-colors"><FiX size={18} /></button>
-            </div>
-          ) : (
-            <button onClick={() => setIsAdicionando(true)} disabled={isAtivo} className={`flex items-center gap-1 px-4 py-2 rounded-full text-sm font-bold transition-all border border-dashed border-gray-300 dark:border-gray-600 text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 ${isAtivo ? 'opacity-50 cursor-not-allowed' : ''}`}><FiPlus /> Novo</button>
-          )}
-
-          {/* 🌟 NOVO BOTÃO DE GERENCIAR */}
-          {temMateriasCadastradas && (
-            <button 
-              onClick={() => setMostrarTodas(true)} 
-              disabled={isAtivo} 
-              title="Gerenciar Disciplinas"
-              className={`flex items-center justify-center p-2.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-gray-200 hover:text-brand-blue transition-all ${isAtivo ? 'opacity-50 cursor-not-allowed' : ''}`}
-            >
-              <FiSettings size={18} />
-            </button>
-          )}
-        </div>
-
-        {materiasObjeto.length === 0 && !isAdicionando && (
-          <div className="text-xs text-feedback-warning bg-orange-50 dark:bg-orange-950/30 px-3 py-1.5 rounded-md mt-2">⚠️ Clique em "+ Novo" para cadastrar seu primeiro assunto!</div>
-        )}
-
-        {/* Display do Relógio */}
-        <div className={`text-7xl md:text-8xl font-black my-6 font-mono tracking-tighter transition-colors ${isAtivo ? 'text-brand-blue' : 'text-gray-800 dark:text-gray-100'}`}>
-          {formatarTempo(segundos)}
-        </div>
-
-        {/* Botões do Cronômetro */}
-        {!isAtivo && segundos === 0 ? (
-          <button onClick={() => { if(!materiaSelecionada) alert("Cadastre uma matéria antes!"); else setIsAtivo(true); }} className="bg-brand-blue hover:bg-brand-lightBlue text-white px-8 py-4 rounded-full font-bold text-lg flex items-center gap-3 transition-all hover:scale-105 shadow-lg shadow-blue-500/30"><FiPlay size={24} /> Iniciar Sessão</button>
-        ) : (
-          <div className="flex gap-4">
-            <button onClick={() => setIsAtivo(!isAtivo)} className="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-gray-800 dark:text-white px-8 py-4 rounded-full font-bold text-lg transition-all">{isAtivo ? 'Pausar' : 'Retomar'}</button>
-            <button onClick={handleFinalizar} className="bg-feedback-danger hover:bg-red-600 text-white px-8 py-4 rounded-full font-bold text-lg flex items-center gap-3 transition-all hover:scale-105 shadow-lg shadow-red-500/30"><FiSquare size={24} /> Finalizar e Salvar</button>
-          </div>
-        )}
-
-        {/* Dificuldade */}
-        {!isAtivo && segundos > 0 && (
-          <div className="mt-8 bg-gray-50 dark:bg-gray-800/40 p-4 rounded-2xl w-full max-w-md">
-            <p className="text-sm text-gray-500 mb-3 font-medium">Como foi o rendimento dessa sessão?</p>
-            <div className="flex gap-2 justify-center">
-              {dificuldades.map(dif => (
-                <button key={dif.label} onClick={() => setDificuldade(dif.label)} className={`px-4 py-2 rounded-full text-sm font-bold transition-all border ${dificuldade === dif.label ? `${dif.cor} border-transparent scale-105 shadow-sm` : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-400'}`}>{dif.label}</button>
+            <div className="flex flex-wrap justify-center items-center gap-2 mb-6 min-h-[40px]">
+              {top4Materias.map(mat => (
+                <button
+                  key={mat.id} 
+                  onClick={() => setDisciplinaIdSelecionada(mat.id)} 
+                  disabled={bloqueiaTrocaMateria}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                    disciplinaIdSelecionada === mat.id ? 'bg-brand-blue text-white shadow-md scale-105' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700'
+                  } ${bloqueiaTrocaMateria && disciplinaIdSelecionada !== mat.id ? 'hidden' : ''}`}
+                >
+                  {mat.nome}
+                </button>
               ))}
+
+              {!bloqueiaTrocaMateria && isAdicionando && (
+                <div className="flex items-center bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900 rounded-full overflow-hidden animate-in fade-in zoom-in-95">
+                  <input type="text" autoFocus placeholder="Ex: Física..." value={novaMateria} onChange={e => setNovaMateria(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleSalvarNova()} className="bg-transparent pl-4 py-2 text-sm font-semibold text-purple-900 dark:text-purple-200 focus:outline-none w-32" />
+                  <button onClick={handleSalvarNova} className="p-2 text-purple-600 hover:bg-purple-200 transition-colors"><FiCheck size={18} /></button>
+                  <button onClick={() => setIsAdicionando(false)} className="p-2 pr-3 text-gray-400 hover:text-red-500 transition-colors"><FiX size={18} /></button>
+                </div>
+              )}
+
+              {!bloqueiaTrocaMateria && !isAdicionando && (
+                <button onClick={() => setIsAdicionando(true)} className="flex items-center gap-1 px-4 py-2 rounded-full text-sm font-bold transition-all border border-dashed border-gray-300 dark:border-gray-600 text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800"><FiPlus /> Novo</button>
+              )}
+
+              {!bloqueiaTrocaMateria && temMateriasCadastradas && (
+                <button onClick={() => setMostrarTodas(true)} className="flex items-center justify-center p-2.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-gray-200 transition-all"><FiSettings size={18} /></button>
+              )}
+            </div>
+
+            {!bloqueiaTrocaMateria && (
+              <div className="mb-6 flex flex-col items-center animate-in fade-in">
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Definir Meta de Tempo</p>
+                <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 p-1.5 rounded-2xl border border-gray-100 dark:border-gray-800">
+                  <button 
+                    onClick={() => { setMetaInputMinutos(''); setMetaSegundos(0); }} 
+                    className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${metaSegundos === 0 ? 'bg-white dark:bg-gray-700 shadow-sm text-brand-blue' : 'text-gray-500 hover:text-gray-700'}`}
+                  >
+                    Livre
+                  </button>
+                  <div className="flex items-center gap-2 px-2 border-l border-gray-200 dark:border-gray-700">
+                    <input 
+                      type="number" 
+                      min="1" 
+                      placeholder="Ex: 45"
+                      value={metaInputMinutos}
+                      onChange={handleMetaInputChange}
+                      className="w-20 p-2 text-center rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-brand-cardDark text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-blue/30"
+                    />
+                    <span className="text-sm font-semibold text-gray-500">min</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="relative">
+              <div className={`text-7xl md:text-8xl font-black my-4 font-mono tracking-tighter transition-colors ${alarmeTocou ? 'text-orange-500 animate-pulse' : isAtivo ? 'text-brand-blue' : 'text-gray-800 dark:text-gray-100'}`}>
+                {formatarTempo(segundos)}
+              </div>
+              
+              {metaSegundos > 0 && !alarmeTocou && (
+                 <p className="text-gray-400 font-medium mb-6">Meta: {formatarTempo(metaSegundos)}</p>
+              )}
+            </div>
+
+            {alarmeTocou && (
+              <div className="flex gap-3 mb-6 animate-in slide-in-from-bottom-4 fade-in">
+                <button onClick={() => adicionarTempo(5)} className="px-5 py-2 bg-orange-100 text-orange-700 hover:bg-orange-200 dark:bg-orange-950/40 dark:text-orange-400 rounded-full font-bold text-sm transition-all">+ 5 min</button>
+                <button onClick={() => adicionarTempo(10)} className="px-5 py-2 bg-orange-100 text-orange-700 hover:bg-orange-200 dark:bg-orange-950/40 dark:text-orange-400 rounded-full font-bold text-sm transition-all">+ 10 min</button>
+              </div>
+            )}
+
+            {!isAtivo && segundos === 0 ? (
+              <button onClick={handleIniciarCronometro} className="bg-brand-blue hover:bg-brand-lightBlue text-white px-8 py-4 rounded-full font-bold text-lg flex items-center gap-3 transition-all hover:scale-105 shadow-lg shadow-blue-500/30">
+                <FiPlay size={24} /> Iniciar Sessão
+              </button>
+            ) : (
+              <div className="flex gap-4">
+                {!alarmeTocou && (
+                  <button onClick={() => setIsAtivo(!isAtivo)} className="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-gray-800 dark:text-white px-8 py-4 rounded-full font-bold text-lg flex items-center gap-2 transition-all">
+                    {isAtivo ? <FiPause /> : <FiPlay />} {isAtivo ? 'Pausar' : 'Retomar'}
+                  </button>
+                )}
+                
+                <button onClick={handleAbrirFinalizacao} className="bg-feedback-danger hover:bg-red-600 text-white px-8 py-4 rounded-full font-bold text-lg flex items-center gap-2 transition-all hover:scale-105 shadow-lg shadow-red-500/30">
+                  <FiSquare size={20} /> Finalizar
+                </button>
+              </div>
+            )}
+          </>
+        ) : (
+          
+          <div className="animate-in zoom-in-95 fade-in w-full max-w-md flex flex-col items-center">
+            <div className="w-16 h-16 bg-blue-50 dark:bg-blue-950/40 text-brand-blue rounded-full flex items-center justify-center mb-4">
+              <FiCheck size={32} />
+            </div>
+            <h2 className="text-2xl font-bold mb-1">Sessão Concluída!</h2>
+            <p className="text-gray-500 font-medium mb-6">Você estudou por <span className="text-brand-blue font-bold">{formatarTempo(segundos)}</span>.</p>
+            
+            <div className="w-full bg-gray-50 dark:bg-gray-800/40 p-6 rounded-2xl mb-8">
+              <p className="text-sm text-gray-500 mb-4 font-bold uppercase tracking-widest">Como foi o rendimento?</p>
+              <div className="flex gap-3 justify-center">
+                {dificuldades.map(dif => (
+                  <button key={dif.label} onClick={() => setDificuldade(dif.label)} className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all border ${dificuldade === dif.label ? `${dif.cor} border-transparent scale-105 shadow-md` : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-400 hover:border-gray-300'}`}>
+                    {dif.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex gap-4 w-full">
+              <button onClick={() => setIsFinalizando(false)} className="flex-1 py-4 rounded-xl font-bold text-gray-500 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 transition-colors">
+                Voltar
+              </button>
+              <button onClick={handleSalvarDefinitivo} className="flex-1 py-4 rounded-xl font-bold text-white bg-brand-blue hover:bg-brand-lightBlue shadow-lg shadow-blue-500/30 transition-all">
+                Salvar Histórico
+              </button>
             </div>
           </div>
         )}
       </div>
 
-      {/* MODAL DE LANÇAMENTO MANUAL */}
       {modalManual && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 fade-in">
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[110] fade-in">
           <form onSubmit={handleSalvarManual} className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft w-full max-w-md space-y-4">
             <div className="flex justify-between items-center border-b dark:border-gray-800 pb-3">
               <h2 className="text-lg font-bold flex items-center gap-2"><FiCalendar className="text-brand-blue"/> Lançamento Retroativo</h2>
@@ -286,26 +465,28 @@ export default function RegistroEstudo() {
             <div className="space-y-4 pt-2">
               <div>
                 <label className="text-xs font-bold text-gray-400 block mb-1">Data do Estudo</label>
-                <input type="date" required value={manualData} onChange={e => setManualData(e.target.value)} max={new Date().toISOString().split('T')[0]} className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm focus:ring-2 focus:ring-brand-blue/20 outline-none" />
+                <input type="date" required value={manualData} onChange={e => setManualData(e.target.value)} max={new Date().toISOString().split('T')[0]} className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm outline-none" />
               </div>
 
               <div>
                 <label className="text-xs font-bold text-gray-400 block mb-1">Disciplina</label>
-                <input type="text" required list="materias-salvas" placeholder="Ex: Matemática" value={manualMateria} onChange={e => setManualMateria(e.target.value)} className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm focus:ring-2 focus:ring-brand-blue/20 outline-none" />
-                <datalist id="materias-salvas">
-                  {materiasObjeto.map(m => <option key={m.id} value={m.nome} />)}
-                </datalist>
+                <select required value={manualDisciplinaId} onChange={e => setManualDisciplinaId(e.target.value)} className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm outline-none">
+                  <option value="">Selecione uma disciplina</option>
+                  {materiasObjeto.map(m => (
+                    <option key={m.id} value={m.id}>{m.nome}</option>
+                  ))}
+                </select>
               </div>
 
               <div>
                 <label className="text-xs font-bold text-gray-400 block mb-1">Tempo Total Estudado</label>
                 <div className="flex gap-4">
                   <div className="flex-1 flex items-center gap-2">
-                    <input type="number" min="0" max="24" value={manualHoras} onChange={e => setManualHoras(Number(e.target.value))} className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm text-center focus:ring-2 focus:ring-brand-blue/20 outline-none" />
+                    <input type="number" min="0" max="24" value={manualHoras} onChange={e => setManualHoras(Number(e.target.value))} className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm text-center outline-none" />
                     <span className="text-sm font-semibold text-gray-500">Horas</span>
                   </div>
                   <div className="flex-1 flex items-center gap-2">
-                    <input type="number" min="0" max="59" value={manualMinutos} onChange={e => setManualMinutos(Number(e.target.value))} className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm text-center focus:ring-2 focus:ring-brand-blue/20 outline-none" />
+                    <input type="number" min="0" max="59" value={manualMinutos} onChange={e => setManualMinutos(Number(e.target.value))} className="w-full p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm text-center outline-none" />
                     <span className="text-sm font-semibold text-gray-500">Min.</span>
                   </div>
                 </div>
@@ -325,7 +506,7 @@ export default function RegistroEstudo() {
 
             <div className="flex justify-end gap-2 pt-4 border-t dark:border-gray-800 mt-2">
               <button type="button" onClick={() => setModalManual(false)} className="px-4 py-2 rounded-xl text-gray-500 text-sm hover:bg-gray-100 dark:hover:bg-gray-800">Cancelar</button>
-              <button type="submit" className="px-4 py-2 rounded-xl bg-brand-blue text-white text-sm font-bold flex items-center gap-2 hover:bg-brand-lightBlue transition-all">
+              <button type="submit" className="px-4 py-2 rounded-xl bg-brand-blue text-white text-sm font-bold flex items-center gap-2">
                 <FiCheck /> Salvar Registro
               </button>
             </div>
@@ -333,20 +514,19 @@ export default function RegistroEstudo() {
         </div>
       )}
 
-      {/* MODAL: VER TODAS AS DISCIPLINAS DO BANCO DE DADOS */}
       {mostrarTodas && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 fade-in">
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[110] fade-in">
           <div className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft w-full max-w-sm flex flex-col max-h-[80vh]">
             <div className="flex justify-between items-center border-b dark:border-gray-800 pb-3 mb-4">
-              <h2 className="text-lg font-bold">Gerenciar Disciplinas</h2> {/* 🌟 Título alterado */}
+              <h2 className="text-lg font-bold">Gerenciar Disciplinas</h2>
               <button onClick={() => setMostrarTodas(false)} className="text-gray-400 hover:text-gray-600"><FiX size={20} /></button>
             </div>
-            
             <div className="overflow-y-auto pr-2 space-y-2 flex-1">
               {materiasObjeto.map(mat => (
-                <div key={mat.id} className="flex justify-between items-center bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-transparent hover:border-gray-200 dark:hover:border-gray-700 transition-colors">
-                  <button onClick={() => handleSelecionar(mat.nome)} className="flex-1 text-left font-semibold text-gray-700 dark:text-gray-200">{mat.nome}</button>
-                  <button onClick={(e) => handleDeleteMateria(mat, e)} className="p-2 text-gray-400 hover:text-red-500 transition-colors rounded-lg"><FiTrash2 size={16} /></button>
+                <div key={mat.id} className="flex justify-between items-center bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-transparent hover:border-gray-200 transition-colors">
+                  <span className="flex-1 text-left font-semibold text-gray-700 dark:text-gray-200">{mat.nome}</span>
+                  {/* 🌟 Botão de Lixeira agora ativa o Modal de Aviso */}
+                  <button onClick={(e) => handleSolicitarExclusaoMateria(mat, e)} className="p-2 text-gray-400 hover:text-red-500 transition-colors rounded-lg"><FiTrash2 size={16} /></button>
                 </div>
               ))}
             </div>
