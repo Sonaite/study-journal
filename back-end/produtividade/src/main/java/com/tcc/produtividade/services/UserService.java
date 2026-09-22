@@ -23,7 +23,12 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
         if (payload.containsKey("nome")) usuario.setNome((String) payload.get("nome"));
+        if (payload.containsKey("email")) usuario.setEmail((String) payload.get("email"));
         if (payload.containsKey("curso")) usuario.setCurso((String) payload.get("curso"));
+
+        if (payload.containsKey("objetivo")) {
+        usuario.setObjetivo((String) payload.get("objetivo"));
+    }
         
         return userRepository.save(usuario);
     }

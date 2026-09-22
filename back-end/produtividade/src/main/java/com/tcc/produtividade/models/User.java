@@ -38,7 +38,7 @@ public class User {
     @Column(nullable = false) 
     @JsonProperty("senha")
     private String senha;
-
+ 
     @Column(name = "curso", nullable = true) 
     @JsonProperty("curso")
     private String curso;

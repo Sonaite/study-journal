@@ -41,8 +41,7 @@ public class HabitoService {
     public List<Habito> listarHabitosPorUsuario(Long usuarioId) {
         return habitoRepository.findByUsuarioId(usuarioId);
     }
-
-    // Método para alternar o status do dia (Check/Uncheck na bolinha verde)
+// Método para alternar o status do dia (Check/Uncheck na bolinha verde)
     public void alternarDiaHabito(Long habitoId, LocalDate data) {
         Habito habito = habitoRepository.findById(habitoId)
                 .orElseThrow(() -> new RuntimeException("Hábito não encontrado!"));
@@ -51,8 +50,16 @@ public class HabitoService {
         Optional<RegistroHabito> registroExistente = registroHabitoRepository.findByHabitoIdAndData(habitoId, data);
 
         if (registroExistente.isPresent()) {
-            // Se já existia e o usuário clicou de novo, significa que ele quer DESMARCAR (voltar a ficar cinza)
-            registroHabitoRepository.delete(registroExistente.get());
+            RegistroHabito registro = registroExistente.get();
+            
+            // 🌟 A MÁGICA CONTRA O EFEITO ZUMBI ESTÁ AQUI:
+            // 1. Removemos o registro da lista em memória para o Java não recriar ele
+            if (habito.getRegistros() != null) {
+                habito.getRegistros().removeIf(r -> r.getId().equals(registro.getId()));
+            }
+            
+            // 2. Agora sim apagamos do banco de dados em segurança
+            registroHabitoRepository.delete(registro);
         } else {
             // Se não existia, significa que ele quer MARCAR (ficar verde)
             RegistroHabito novoRegistro = new RegistroHabito(data, habito);

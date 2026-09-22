@@ -4,6 +4,9 @@ import jakarta.persistence.*;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.time.LocalDateTime;
 
 @Data
@@ -35,5 +38,6 @@ public class Anotacao {
     // Muitas anotações podem pertencer a um (One) User
     @ManyToOne(fetch = FetchType.LAZY) 
     @JoinColumn(name = "usuario_id", nullable = false)
+    @JsonIgnore
     private User user; // Usa a sua classe User
 }
