@@ -34,7 +34,6 @@ export default function Login() {
       };
 
       setUser(perfilCompleto);
-      localStorage.setItem('usuario', JSON.stringify(perfilCompleto));
 
       if (perfilCompleto.onboardingComplete) {
         navigate('/app', { replace: true });
@@ -51,31 +50,39 @@ export default function Login() {
     }
   };
 
-  // Mantenha o seu "return ( ... visual ... )" original aqui embaixo sem mexer em nada!
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.18),_transparent_35%),linear-gradient(135deg,_#f8fbff_0%,_#f5f7ff_100%)] flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-6xl overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-[0_20px_60px_-20px_rgba(15,23,42,0.25)]">
         <div className="flex flex-col lg:flex-row">
-          <div className="hidden lg:flex lg:w-1/2 flex-col justify-between bg-gradient-to-br from-brand-blue via-brand-lightBlue to-sky-500 p-10 text-white">
+          
+          {/* Lado Esquerdo - Limpo e direto com apenas a frase escolhida */}
+          <div className="hidden lg:flex lg:w-1/2 flex-col justify-between bg-gradient-to-br from-brand-blue via-brand-lightBlue to-sky-500 p-12 text-white">
             <div>
-              <div className="mb-6 inline-flex rounded-2xl bg-white/15 px-3 py-2 text-sm font-semibold backdrop-blur">EduHabits</div>
-              <h1 className="text-4xl font-black leading-tight">Acompanhe estudos, metas e hábitos em uma única plataforma.</h1>
-              <p className="mt-4 max-w-md text-sm text-blue-50/90">Seu painel para organizar rotina, evoluir com consistência e manter o foco no que importa.</p>
+              <div className="inline-flex rounded-2xl bg-white/15 px-3.5 py-1.5 text-sm font-semibold backdrop-blur">EduHabits</div>
             </div>
-            <div className="rounded-2xl border border-white/20 bg-white/10 p-4 text-sm backdrop-blur">
-              <p className="font-semibold">Fluxo pensado para parecer um systema real</p>
-              <p className="mt-2 text-blue-50/90">Login, onboarding e painel conectados para uma experiência mais profissional.</p>
+            
+            <div>
+              <h1 className="text-4xl font-black leading-tight">Acompanhe estudos, metas e hábitos em uma plataforma única.</h1>
+            </div>
+
+            <div className="text-xs text-blue-50/70">
+              © EduHabits. Todos os direitos reservados.
             </div>
           </div>
 
-          <div className="w-full lg:w-1/2 p-8 sm:p-10">
+          {/* Lado Direito - Formulário de Login */}
+          <div className="w-full lg:w-1/2 p-8 sm:p-12 flex flex-col justify-center">
             <div className="mb-8 text-center lg:text-left">
-              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-brand-blue">Acesso ao sistema</p>
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-brand-blue">Acesso ao sistema</p>
               <h2 className="mt-2 text-3xl font-black text-slate-900">Bem-vindo de volta</h2>
               <p className="mt-2 text-sm text-slate-500">Entre para continuar seu plano de estudos e hábitos.</p>
             </div>
 
-            {erro && <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-600">{erro}</div>}
+            {erro && (
+              <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-600">
+                {erro}
+              </div>
+            )}
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
@@ -85,7 +92,7 @@ export default function Login() {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-brand-blue focus:bg-white"
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-700 outline-none transition focus:border-brand-blue focus:bg-white focus:ring-4 focus:ring-brand-blue/10"
                   placeholder="seu@email.com"
                 />
               </div>
@@ -97,26 +104,34 @@ export default function Login() {
                   required
                   value={form.senha}
                   onChange={(e) => setForm({ ...form, senha: e.target.value })}
-                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 pr-20 text-sm text-slate-700 outline-none transition focus:border-brand-blue focus:bg-white"
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 pr-20 text-sm text-slate-700 outline-none transition focus:border-brand-blue focus:bg-white focus:ring-4 focus:ring-brand-blue/10"
                   placeholder="••••••••"
                 />
-                <button type="button" onClick={() => setVerSenha(!verSenha)} className="absolute right-3 top-10 text-sm font-semibold text-brand-blue">
+                <button 
+                  type="button" 
+                  onClick={() => setVerSenha(!verSenha)} 
+                  className="absolute right-4 top-10 text-xs font-bold uppercase tracking-wider text-brand-blue hover:text-brand-lightBlue transition"
+                >
                   {verSenha ? 'Ocultar' : 'Mostrar'}
                 </button>
               </div>
 
-              <button type="submit" className="w-full rounded-2xl bg-brand-blue px-4 py-3 font-semibold text-white transition hover:bg-brand-lightBlue">
+              <button 
+                type="submit" 
+                className="w-full mt-2 rounded-2xl bg-brand-blue px-4 py-3.5 font-bold text-white transition hover:bg-brand-lightBlue shadow-lg shadow-brand-blue/25 active:scale-[0.98]"
+              >
                 Entrar no sistema
               </button>
             </form>
 
-            <div className="mt-6 text-center text-sm text-slate-500">
+            <div className="mt-8 text-center text-sm text-slate-500">
               Ainda não tem conta?{' '}
-              <Link to="/cadastro" className="font-semibold text-brand-blue hover:underline">
+              <Link to="/cadastro" className="font-bold text-brand-blue hover:underline">
                 Criar conta
               </Link>
             </div>
           </div>
+
         </div>
       </div>
     </div>

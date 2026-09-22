@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
-import { FiCheckCircle, FiAlertCircle, FiFlame, FiAward } from 'react-icons/fi';
+import { FiCheckCircle, FiInfo, FiAward } from 'react-icons/fi';
 
 export default function ToastFeedback({ tipo = 'sucesso', mensagem, visivel, onClose }) {
   useEffect(() => {
     if (visivel) {
-      const timer = setTimeout(() => onClose(), 4000);
+      // 3 segundos na tela
+      const timer = setTimeout(() => onClose(), 3000); 
       return () => clearTimeout(timer);
     }
   }, [visivel, onClose]);
@@ -12,17 +13,32 @@ export default function ToastFeedback({ tipo = 'sucesso', mensagem, visivel, onC
   if (!visivel) return null;
 
   const config = {
-    sucesso: { bg: 'bg-green-50 dark:bg-green-950/40 border-green-200 dark:border-green-900/50 text-feedback-success', icon: <FiCheckCircle size={18} /> },
-    meta: { bg: 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900/50 text-brand-lightBlue', icon: <FiAward size={18} /> },
-    streak: { bg: 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-900/50 text-feedback-warning', icon: <FiFlame size={18} className="animate-bounce" /> },
-    erro: { bg: 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900/50 text-feedback-danger', icon: <FiAlertCircle size={18} /> }
+    sucesso: { 
+      style: 'bg-emerald-500/15 border-emerald-500/20 text-emerald-700 dark:text-emerald-400', 
+      icon: <FiCheckCircle size={18} /> 
+    },
+    erro: { 
+      style: 'bg-rose-500/15 border-rose-500/20 text-rose-700 dark:text-rose-400', 
+      icon: <FiInfo size={18} /> 
+    },
+    meta: { 
+      style: 'bg-blue-500/15 border-blue-500/20 text-blue-700 dark:text-blue-400', 
+      icon: <FiAward size={18} /> 
+    },
+    streak: { 
+      style: 'bg-orange-500/15 border-orange-500/20 text-orange-700 dark:text-orange-400', 
+      // 🌟 Usando emoji nativo em vez de ícone importado!
+      icon: <span className="text-lg animate-bounce">🔥</span> 
+    }
   };
 
+  const temaAtual = config[tipo] || config.sucesso;
+
   return (
-    <div className="fixed bottom-6 right-6 z-50 max-w-sm w-full font-medium transition-all duration-300 transform translate-y-0 fade-in">
-      <div className={`p-4 rounded-xl border flex items-center gap-3 shadow-soft ${config[tipo].bg}`}>
-        {config[tipo].icon}
-        <span className="text-sm">{mensagem}</span>
+    <div className="fixed top-6 right-6 z-[9999] animate-in slide-in-from-right-8 fade-in duration-300">
+      <div className={`backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold tracking-wide border ${temaAtual.style}`}>
+        {temaAtual.icon}
+        <span>{mensagem}</span>
       </div>
     </div>
   );

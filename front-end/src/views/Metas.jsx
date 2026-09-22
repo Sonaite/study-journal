@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { metaService } from '../services/metaService';
-import { FiPlus, FiTrash2, FiEdit, FiCalendar, FiCheckCircle, FiClock } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiEdit, FiCalendar, FiCheckCircle, FiClock, FiInfo } from 'react-icons/fi';
 import ProgressBar from '../components/ProgressBar'; 
 
 export default function Metas() {
@@ -10,7 +10,9 @@ export default function Metas() {
   const [carregando, setCarregando] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState(null);
-  const [mensagemSucesso, setMensagemSucesso] = useState('');
+  
+  // 🌟 NOVO: Sistema de Toast Flutuante igual ao Diário de Aprendizagem
+  const [toast, setToast] = useState({ show: false, texto: '', tipo: 'success' });
   
   const [formData, setFormData] = useState({
     nome: '',
@@ -52,7 +54,7 @@ export default function Metas() {
     const metaTotalNum = Number(formData.metaTotal);
 
     if (jaRealizadoNum > metaTotalNum) {
-      alert("O valor realizado não pode ser maior que o total da meta!");
+      mostrarFeedback("O valor realizado não pode ser maior que o total da meta!", "danger");
       return;
     }
 
@@ -70,7 +72,7 @@ export default function Metas() {
         };
         
         await metaService.editar(editId, dadosAtualizados);
-        mostrarFeedback('Meta atualizada com sucesso! 🚀');
+        mostrarFeedback('Meta atualizada com sucesso! 🚀', 'success');
       } else {
         await metaService.criar({
           nome: formData.nome,
@@ -81,25 +83,23 @@ export default function Metas() {
           usuarioId: user.id
         });
 
-        mostrarFeedback('Meta criada com sucesso! 🎉');
+        mostrarFeedback('Meta criada com sucesso! 🎉', 'success');
       }
 
-      // Recarrega do banco para garantir que as datas formatadas venham sincronizadas do Java
       await carregarMetas();
-
       setShowModal(false);
       setFormData({ nome: '', jaRealizado: 0, metaTotal: 100, unidade: 'Horas', prazoFinal: '' });
     } catch (error) {
-      alert("Erro ao salvar meta: " + error.message);
+      mostrarFeedback("Erro ao salvar meta: " + error.message, "danger");
     }
   };
 
-  const mostrarFeedback = (texto) => {
-    setMensagemSucesso(texto);
-    setTimeout(() => setMensagemSucesso(''), 3000);
+  // 🌟 Função unificada para o feedback flutuante
+  const mostrarFeedback = (texto, tipo = 'success') => {
+    setToast({ show: true, texto, tipo });
+    setTimeout(() => setToast({ show: false, texto: '', tipo: 'success' }), 3000);
   };
 
-  // 🌟 Tratamento cego de datas: funciona se o Java enviar Array [YYYY, MM, DD] ou String "YYYY-MM-DD"
   const formatarDataSegura = (data) => {
     if (!data) return 'Sem data';
     
@@ -148,9 +148,9 @@ export default function Metas() {
     try {
       await metaService.excluir(metaId);
       setMetas(prevMetas => prevMetas.filter(m => m.id !== metaId));
-      mostrarFeedback('Meta excluída! 🗑️');
+      mostrarFeedback('Meta excluída! 🗑️', 'danger');
     } catch (error) {
-      alert("Erro ao deletar meta.");
+      mostrarFeedback("Erro ao deletar meta.", "danger");
     }
   };
 
@@ -159,12 +159,20 @@ export default function Metas() {
   }
 
   return (
-    <div className="p-6 space-y-6 fade-in">
+    <div className="p-6 space-y-6 fade-in relative">
       
-      {mensagemSucesso && (
-        <div className="bg-feedback-success/20 border border-feedback-success text-feedback-success px-4 py-3 rounded-xl flex items-center justify-center gap-2 font-bold animate-in fade-in slide-in-from-top-4">
-          <FiCheckCircle size={20} />
-          {mensagemSucesso}
+      {/* 🌟 TOAST NOTIFICATION (FLUTUANTE NO TOPO DIREITO - IDÊNTICO AO DIÁRIO) */}
+      {toast.show && (
+        <div className="fixed top-6 right-6 z-[100] animate-in slide-in-from-right-8 fade-in duration-300">
+          <div className={`
+            backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold tracking-wide border
+            ${toast.tipo === 'success' 
+              ? 'bg-emerald-500/15 border-emerald-500/20 text-emerald-700 dark:text-emerald-400' 
+              : 'bg-rose-500/15 border-rose-500/20 text-rose-700 dark:text-rose-400'}
+          `}>
+            {toast.tipo === 'success' ? <FiCheckCircle size={18} /> : <FiInfo size={18} />}
+            {toast.texto}
+          </div>
         </div>
       )}
 
@@ -215,7 +223,6 @@ export default function Metas() {
                     {jaRealizadoSeguro} <span className="text-sm font-medium text-gray-400">/ {metaTotalSeguro} {String(meta.unidade || '')}</span>
                   </span>
                   
-                  {/* 🌟 Exibição das duas datas: Data de Início (automática) e Prazo Final */}
                   <div className="flex flex-col items-end gap-0.5 text-xs font-semibold">
                     <span className="flex items-center gap-1 text-[11px] text-gray-400">
                       <FiClock size={12} /> Início: {formatarDataSegura(meta.dataInicio)}

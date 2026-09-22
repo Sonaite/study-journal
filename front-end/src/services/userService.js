@@ -1,7 +1,7 @@
 import { api } from './api';
 
 export const userService = {
-  // 1. Atualizar dados básicos do perfil (Nome, Curso, Meta)
+  // 1. Atualizar dados básicos do perfil (Nome, Curso, objetivo)
   atualizarPerfil: async (id, dados) => {
     const response = await api.put(`/usuarios/${id}`, dados);
     return response?.data !== undefined ? response.data : response;

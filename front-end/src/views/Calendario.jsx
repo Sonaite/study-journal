@@ -10,11 +10,20 @@ export default function Calendario() {
   const [estudos, setEstudos] = useState([]);
   const [habitos, setHabitos] = useState([]);
 
-  useEffect(() => {
+  const carregarDados = () => {
     if (user?.id) {
       estudoService.listarPorUsuario(user.id).then(setEstudos).catch(() => setEstudos([]));
       habitoService.listarPorUsuario(user.id).then(setHabitos).catch(() => setHabitos([]));
     }
+  };
+
+  useEffect(() => {
+    carregarDados();
+    
+    // 🌟 TRUQUE: Ouve se a tela de hábitos avisou que algo mudou e atualiza
+    const atualizar = () => carregarDados();
+    window.addEventListener('habitosAtualizados', atualizar);
+    return () => window.removeEventListener('habitosAtualizados', atualizar);
   }, [user?.id]);
 
   const ano = dataAtual.getFullYear();
@@ -41,7 +50,6 @@ export default function Calendario() {
 
   const nomeMes = dataAtual.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
-  // 🌟 MÁGICA AQUI: Converte os decimais para um texto bonito no calendário
   const formatarTempoCalendario = (valorDecimal) => {
     const tempoNum = Number(valorDecimal) || 0;
     const totalMinutos = Math.round(tempoNum * 60);
@@ -55,7 +63,6 @@ export default function Calendario() {
 
   return (
     <div className="p-6 space-y-6 fade-in max-w-6xl mx-auto">
-      {/* Cabeçalho do Calendário */}
       <div className="flex justify-between items-center bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft border border-gray-100 dark:border-gray-800">
         <div>
           <h1 className="text-2xl font-bold capitalize text-gray-800 dark:text-white">{nomeMes}</h1>
@@ -71,7 +78,6 @@ export default function Calendario() {
         </div>
       </div>
 
-      {/* Grade do Calendário */}
       <div className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft border border-gray-100 dark:border-gray-800">
         <div className="grid grid-cols-7 gap-3 mb-4 text-center font-bold text-xs text-gray-400 uppercase tracking-wider">
           <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
@@ -85,6 +91,7 @@ export default function Calendario() {
 
             const estudosDoDia = estudos.filter(e => String(e.data).startsWith(isoData));
             
+            // 🌟 De volta a forma rápida! O Java apaga a linha, então só checar se existe já basta.
             const habitosDoDia = habitos.filter(h => 
               h.registros?.some(r => String(r.data).startsWith(isoData))
             );
@@ -101,7 +108,6 @@ export default function Calendario() {
                     : 'bg-gray-50/50 border-gray-100 dark:bg-gray-800/20 dark:border-gray-800/60'
                 }`}
               >
-                {/* Topo do dia: Número + Indicador de Hábitos */}
                 <div className="flex justify-between items-center">
                   <span className={`text-xs font-bold ${temAtividade ? 'text-brand-blue dark:text-blue-400' : 'text-gray-400'}`}>
                     {diaNumero}
@@ -114,17 +120,24 @@ export default function Calendario() {
                   )}
                 </div>
 
-                {/* Corpo do dia: Lista as matérias estudadas */}
                 <div className="space-y-1 overflow-y-auto pr-1 max-h-[60px] custom-scrollbar">
+                  
                   {estudosDoDia.map((est, i) => (
-                    <div key={i} className="text-[10px] bg-brand-blue/10 dark:bg-blue-900/40 text-brand-blue dark:text-blue-300 px-1.5 py-0.5 rounded font-semibold truncate flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-brand-blue"></span>
-                      {/* 🌟 CORREÇÃO AQUI: Passando o número pela nossa nova função de formatação */}
+                    <div key={`est-${i}`} className="text-[10px] bg-brand-blue/10 dark:bg-blue-900/40 text-brand-blue dark:text-blue-300 px-1.5 py-0.5 rounded font-semibold truncate flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-brand-blue shrink-0"></span>
                       <span className="truncate">
                         {est.disciplinaNome || 'Geral'} ({formatarTempoCalendario(est.tempoEstudado)})
                       </span>
                     </div>
                   ))}
+
+                  {habitosDoDia.map((hab, i) => (
+                    <div key={`hab-${i}`} className="text-[10px] bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 px-1.5 py-0.5 rounded font-semibold truncate flex items-center gap-1">
+                      <FiCheck size={10} className="shrink-0" />
+                      <span className="truncate">{hab.nome}</span>
+                    </div>
+                  ))}
+
                 </div>
               </div>
             );

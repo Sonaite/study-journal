@@ -43,7 +43,6 @@ export default function Onboarding() {
       try {
         const usuarioAtualizado = await authService.finalizarOnboarding(user.id);
         setUser(usuarioAtualizado);
-        localStorage.setItem('usuario', JSON.stringify(usuarioAtualizado));
       } catch (err) {
         console.error('Erro ao sincronizar onboarding com o servidor:', err);
       }
