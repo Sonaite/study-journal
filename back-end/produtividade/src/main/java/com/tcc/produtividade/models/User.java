@@ -36,7 +36,8 @@ public class User {
     private String email;
 
     @Column(nullable = false) 
-    @JsonProperty("senha")
+    @JsonProperty(value = "senha", access = JsonProperty.Access.WRITE_ONLY)
+    @ToString.Exclude
     private String senha;
  
     @Column(name = "curso", nullable = true) 
