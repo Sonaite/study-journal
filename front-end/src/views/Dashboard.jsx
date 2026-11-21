@@ -58,7 +58,7 @@ export default function Dashboard() {
           const diasUnicos = new Set();
 
           registros.forEach(reg => {
-            const horas = Number(reg.tempoEstudado) || 0;
+            const horas = (Number(reg.tempoEstudado) || 0) / 3600;
             const nome = reg.disciplinaNome || 'Outros';
             
             horasTotais += horas;

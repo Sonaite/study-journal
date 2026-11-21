@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { userService } from '../services/userService';
 import ToastFeedback from '../components/ToastFeedback';
@@ -110,7 +110,7 @@ export default function Configuracoes() {
     try {
       setCarregando(true);
       await userService.excluirConta(userId);
-      if (logout) logout();
+      if (logout) await logout();
       window.location.href = '/login';
     } catch (error) {
       console.error("Erro ao excluir conta:", error);

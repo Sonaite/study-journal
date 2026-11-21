@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import {
@@ -22,9 +22,13 @@ export default function Sidebar({ isOpen, setIsOpen }) {
   const { user, logout } = useApp();
   const [menuAberto, setMenuAberto] = useState(false);
 
-  const handleLogout = () => {
-    if (logout) logout();
-    navigate('/login', { replace: true });
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } catch (error) {
+      window.alert(`Não foi possível encerrar a sessão: ${error.message}`);
+    }
   };
 
   const menuItens = [
@@ -46,7 +50,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
           {isOpen && (
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-brand-blue flex items-center justify-center text-white font-bold">🎯</div>
-              <span className="font-bold text-sm tracking-wide">EduHabits</span>
+              <span className="font-bold text-sm tracking-wide">Study Journal</span>
             </div>
           )}
           <button onClick={() => setIsOpen(!isOpen)} className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 mx-auto">

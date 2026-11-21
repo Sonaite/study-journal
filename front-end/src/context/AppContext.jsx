@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { authService } from '../services/authService';
 
 const AppContext = createContext();
 
@@ -12,10 +13,51 @@ export function AppProvider({ children }) {
     }
   });
 
-  const logout = () => setUser(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const [sessionError, setSessionError] = useState(null);
 
-  const resetDados = () => {
-    logout();
+  useEffect(() => {
+    let active = true;
+
+    authService.sessao()
+      .then((usuario) => {
+        if (active) {
+          setSessionError(null);
+          setUser(usuario);
+        }
+      })
+      .catch((error) => {
+        if (!active) return;
+        if (error.status === 401) {
+          setUser(null);
+          return;
+        }
+        console.error('Não foi possível validar a sessão:', error);
+        setSessionError(error.message);
+        setUser(null);
+      })
+      .finally(() => {
+        if (active) setSessionLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const logout = async () => {
+    await authService.logout();
+    setSessionError(null);
+    setUser(null);
+  };
+
+  const updateUser = (nextUser) => {
+    setSessionError(null);
+    setUser(nextUser);
+  };
+
+  const resetDados = async () => {
+    await logout();
   };
 
   useEffect(() => {
@@ -28,7 +70,9 @@ export function AppProvider({ children }) {
 
   return (
     <AppContext.Provider value={{
-      user, setUser,
+      user, setUser: updateUser,
+      sessionLoading,
+      sessionError,
       logout,
       resetDados
     }}>

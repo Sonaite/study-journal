@@ -21,24 +21,20 @@ public class AuthService {
         if (userRepository.findByEmail(usuario.getEmail()).isPresent()) {
             throw new RuntimeException("Erro: Este e-mail já está cadastrado no sistema!");
         }
+
+        usuario.setId(null);
+        usuario.setOnboardingComplete(false);
+        usuario.setAnotacoes(null);
+        usuario.setDisciplinas(null);
+        usuario.setHabitos(null);
+        usuario.setMetas(null);
+        usuario.setRegistrosEstudo(null);
         
         // 🌟 CRIPTOGRAFIA AQUI: Transforma a senha em texto limpo para BCrypt
         String senhaCriptografada = passwordEncoder.encode(usuario.getSenha());
         usuario.setSenha(senhaCriptografada);
         
         return userRepository.saveAndFlush(usuario);
-    }
-
-    // Método para tratar a autenticação de login
-    public User autenticarUsuario(String email, String senha) {
-        Optional<User> usuarioOpt = userRepository.findByEmail(email);
-
-        // 🌟 COMPARAÇÃO SEGURA: O passwordEncoder.matches confere a senha digitada com a criptografada
-        if (usuarioOpt.isEmpty() || !passwordEncoder.matches(senha, usuarioOpt.get().getSenha())) {
-            throw new RuntimeException("Erro: E-mail ou senha incorretos!");
-        }
-
-        return usuarioOpt.get();
     }
 
     public Optional<User> BuscarPorId(Long id) {

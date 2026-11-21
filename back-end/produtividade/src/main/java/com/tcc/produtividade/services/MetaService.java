@@ -4,6 +4,7 @@ import com.tcc.produtividade.models.Meta;
 import com.tcc.produtividade.models.User;
 import com.tcc.produtividade.repositories.MetaRepository;
 import com.tcc.produtividade.repositories.UserRepository;
+import com.tcc.produtividade.security.UserAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
@@ -31,9 +32,10 @@ public class MetaService {
         return metaRepository.findByUsuarioId(usuarioId);
     }
 
-    public Meta editarMeta(Long id, Meta dadosAtualizados) {
+    public Meta editarMeta(Long id, Meta dadosAtualizados, Long authenticatedUserId) {
         Meta metaExistente = metaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Meta não encontrada!"));
+        UserAccess.requireOwner(metaExistente.getUsuarioId(), authenticatedUserId);
 
         metaExistente.setNome(dadosAtualizados.getNome());
         metaExistente.setDescricao(dadosAtualizados.getNome());
@@ -41,15 +43,22 @@ public class MetaService {
         metaExistente.setMetaTotal(dadosAtualizados.getMetaTotal());
         metaExistente.setUnidade(dadosAtualizados.getUnidade());
         metaExistente.setPrazoFinal(dadosAtualizados.getPrazoFinal());
-        
-        metaExistente.setConcluida(metaExistente.getJaRealizado() >= metaExistente.getMetaTotal());
+
+        boolean concluida = metaExistente.getJaRealizado() >= metaExistente.getMetaTotal();
+        if (concluida && !metaExistente.isConcluida()) {
+            metaExistente.setDataFim(LocalDate.now());
+        } else if (!concluida) {
+            metaExistente.setDataFim(null);
+        }
+        metaExistente.setConcluida(concluida);
 
         return metaRepository.save(metaExistente);
     }
 
-    public void excluirMeta(Long id) {
+    public void excluirMeta(Long id, Long authenticatedUserId) {
         Meta meta = metaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Meta não encontrada!"));
+        UserAccess.requireOwner(meta.getUsuarioId(), authenticatedUserId);
         metaRepository.delete(meta);
     }
 }

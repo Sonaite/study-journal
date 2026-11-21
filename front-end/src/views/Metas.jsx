@@ -122,6 +122,15 @@ export default function Metas() {
     return 'Sem data';
   };
 
+  const normalizarDataISO = (data) => {
+    if (Array.isArray(data)) {
+      const [ano, mes, dia] = data;
+      return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+    }
+    if (typeof data === 'string') return data.split('T')[0];
+    return null;
+  };
+
   const handleIniciarEdicao = (meta) => {
     setEditId(meta.id);
     
@@ -178,7 +187,7 @@ export default function Metas() {
 
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Gestão de Metas</h1>
+          <h1 className="text-2xl font-bold">Minhas Metas</h1>
           <p className="text-gray-400">Acompanhe seu progresso de forma quantitativa.</p>
         </div>
         <button 
@@ -203,8 +212,13 @@ export default function Metas() {
           const progressoPct = Math.round((jaRealizadoSeguro / Math.max(metaTotalSeguro, 1)) * 100);
           
           const isConcluida = meta.concluida === true || jaRealizadoSeguro >= metaTotalSeguro; 
-          const statusTexto = isConcluida ? 'Concluída' : 'Em Progresso';
-          const corTag = isConcluida 
+          const dataFimISO = normalizarDataISO(meta.dataFim);
+          const prazoFinalISO = normalizarDataISO(meta.prazoFinal);
+          const concluidaComAtraso = isConcluida && dataFimISO && prazoFinalISO && dataFimISO > prazoFinalISO;
+          const statusTexto = concluidaComAtraso ? 'Concluída com atraso' : isConcluida ? 'Concluída' : 'Em Progresso';
+          const corTag = concluidaComAtraso
+            ? 'bg-red-50 dark:bg-red-950/40 text-feedback-danger'
+            : isConcluida 
             ? 'bg-green-50 dark:bg-green-950/40 text-feedback-success' 
             : 'bg-blue-50 dark:bg-blue-950/40 text-brand-lightBlue';
 
@@ -230,6 +244,11 @@ export default function Metas() {
                     <span className="flex items-center gap-1 text-xs text-brand-lightBlue dark:text-blue-400 font-bold">
                       <FiCalendar size={13} /> Prazo: {formatarDataSegura(meta.prazoFinal)}
                     </span>
+                    {dataFimISO && (
+                      <span className="flex items-center gap-1 text-[11px] text-feedback-success">
+                        <FiCheckCircle size={12} /> Concluída em: {formatarDataSegura(meta.dataFim)}
+                      </span>
+                    )}
                   </div>
                 </div>
                 

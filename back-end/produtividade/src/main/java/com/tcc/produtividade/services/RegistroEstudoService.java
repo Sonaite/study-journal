@@ -2,8 +2,11 @@ package com.tcc.produtividade.services;
 
 import com.tcc.produtividade.models.RegistroEstudo;
 import com.tcc.produtividade.models.User;
+import com.tcc.produtividade.models.Disciplina;
+import com.tcc.produtividade.repositories.DisciplinaRepository;
 import com.tcc.produtividade.repositories.RegistroEstudoRepository;
 import com.tcc.produtividade.repositories.UserRepository;
+import com.tcc.produtividade.security.UserAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -17,12 +20,18 @@ public class RegistroEstudoService {
     @Autowired
     private UserRepository userRepository;
 
-    public RegistroEstudo criarRegistro(RegistroEstudo registro, Long usuarioId) {
-        User usuario = userRepository.findById(usuarioId)
+    @Autowired
+    private DisciplinaRepository disciplinaRepository;
+
+    public RegistroEstudo criarRegistro(RegistroEstudo registro, Long disciplinaId, Long authenticatedUserId) {
+        User usuario = userRepository.findById(authenticatedUserId)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
-        
+        Disciplina disciplina = disciplinaRepository.findById(disciplinaId)
+                .orElseThrow(() -> new RuntimeException("Disciplina não encontrada com o ID: " + disciplinaId));
+        UserAccess.requireOwner(disciplina.getUsuarioId(), authenticatedUserId);
+
+        registro.setDisciplina(disciplina);
         registro.setUsuario(usuario);
-        
         return registroRepository.save(registro);
     }
 
@@ -30,7 +39,10 @@ public class RegistroEstudoService {
         return registroRepository.findByUsuarioId(usuarioId);
     }
 
-    public void excluirPorId(Long id) {
-        registroRepository.deleteById(id);
+    public void excluirPorId(Long id, Long authenticatedUserId) {
+        RegistroEstudo registro = registroRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Registro de estudo não encontrado"));
+        UserAccess.requireOwner(registro.getUsuarioId(), authenticatedUserId);
+        registroRepository.delete(registro);
     }
 }

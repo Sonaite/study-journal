@@ -65,5 +65,6 @@ public class Meta {
         this.usuario = usuario;
         this.dataInicio = LocalDate.now();
         this.concluida = jaRealizado >= metaTotal;
+        this.dataFim = this.concluida ? LocalDate.now() : null;
     }
 }

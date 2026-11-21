@@ -58,7 +58,7 @@ export default function Login() {
           {/* Lado Esquerdo - Limpo e direto com apenas a frase escolhida */}
           <div className="hidden lg:flex lg:w-1/2 flex-col justify-between bg-gradient-to-br from-brand-blue via-brand-lightBlue to-sky-500 p-12 text-white">
             <div>
-              <div className="inline-flex rounded-2xl bg-white/15 px-3.5 py-1.5 text-sm font-semibold backdrop-blur">EduHabits</div>
+              <div className="inline-flex rounded-2xl bg-white/15 px-3.5 py-1.5 text-sm font-semibold backdrop-blur">Study Journal</div>
             </div>
             
             <div>
@@ -66,7 +66,7 @@ export default function Login() {
             </div>
 
             <div className="text-xs text-blue-50/70">
-              © EduHabits. Todos os direitos reservados.
+              © Study Journal. Todos os direitos reservados.
             </div>
           </div>
 
@@ -74,7 +74,7 @@ export default function Login() {
           <div className="w-full lg:w-1/2 p-8 sm:p-12 flex flex-col justify-center">
             <div className="mb-8 text-center lg:text-left">
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-brand-blue">Acesso ao sistema</p>
-              <h2 className="mt-2 text-3xl font-black text-slate-900">Bem-vindo de volta</h2>
+              <h2 className="mt-2 text-3xl font-black text-brand-blue">Bem-vindo de volta</h2>
               <p className="mt-2 text-sm text-slate-500">Entre para continuar seu plano de estudos e hábitos.</p>
             </div>
 

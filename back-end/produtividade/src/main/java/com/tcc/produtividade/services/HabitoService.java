@@ -6,6 +6,7 @@ import com.tcc.produtividade.models.User;
 import com.tcc.produtividade.repositories.HabitoRepository;
 import com.tcc.produtividade.repositories.RegistroHabitoRepository;
 import com.tcc.produtividade.repositories.UserRepository;
+import com.tcc.produtividade.security.UserAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
@@ -42,9 +43,10 @@ public class HabitoService {
         return habitoRepository.findByUsuarioId(usuarioId);
     }
 // Método para alternar o status do dia (Check/Uncheck na bolinha verde)
-    public void alternarDiaHabito(Long habitoId, LocalDate data) {
+    public void alternarDiaHabito(Long habitoId, LocalDate data, Long authenticatedUserId) {
         Habito habito = habitoRepository.findById(habitoId)
                 .orElseThrow(() -> new RuntimeException("Hábito não encontrado!"));
+        UserAccess.requireOwner(habito.getUsuarioId(), authenticatedUserId);
 
         // Verifica se a bolinha já estava marcada (se já existia o registro nesse dia)
         Optional<RegistroHabito> registroExistente = registroHabitoRepository.findByHabitoIdAndData(habitoId, data);
@@ -68,9 +70,10 @@ public class HabitoService {
     }
 
     // Método para EXCLUIR o hábito permanentemente
-    public void excluirHabito(Long id) {
+    public void excluirHabito(Long id, Long authenticatedUserId) {
         Habito habito = habitoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Hábito não encontrado!"));
+        UserAccess.requireOwner(habito.getUsuarioId(), authenticatedUserId);
         
         // Como configuramos o CASCADE na Model, deletar o hábito vai limpar os registros automaticamente no banco
         habitoRepository.delete(habito);

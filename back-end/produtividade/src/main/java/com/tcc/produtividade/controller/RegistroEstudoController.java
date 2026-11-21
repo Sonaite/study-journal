@@ -1,11 +1,11 @@
 package com.tcc.produtividade.controller;
 
-import com.tcc.produtividade.models.Disciplina;
 import com.tcc.produtividade.models.RegistroEstudo;
-import com.tcc.produtividade.repositories.DisciplinaRepository;
+import com.tcc.produtividade.security.UserAccess;
 import com.tcc.produtividade.services.RegistroEstudoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -19,47 +19,43 @@ public class RegistroEstudoController {
     @Autowired
     private RegistroEstudoService registroService;
 
-    @Autowired
-    private DisciplinaRepository disciplinaRepository;
-
     @PostMapping
-    public ResponseEntity<RegistroEstudo> salvarRegistro(@RequestBody Map<String, Object> payload) {
+    public ResponseEntity<RegistroEstudo> salvarRegistro(
+            @RequestBody Map<String, Object> payload,
+            @AuthenticationPrincipal Long authenticatedUserId) {
         
         if (payload.get("disciplinaId") == null || payload.get("usuarioId") == null) {
             throw new IllegalArgumentException("Campos obrigatórios (disciplinaId ou usuarioId) estão faltando.");
         }
 
+        UserAccess.requireOwner(Long.valueOf(payload.get("usuarioId").toString()), authenticatedUserId);
         RegistroEstudo registro = new RegistroEstudo();
-
         Long disciplinaId = Long.valueOf(payload.get("disciplinaId").toString());
-        Disciplina disciplina = disciplinaRepository.findById(disciplinaId)
-                .orElseThrow(() -> new RuntimeException("Disciplina não encontrada com o ID: " + disciplinaId));
 
-        Long usuarioId = Long.valueOf(payload.get("usuarioId").toString());
-
-        registro.setDisciplina(disciplina);
         registro.setData(LocalDate.parse(payload.get("data").toString()));
-        registro.setTempoEstudado(Double.parseDouble(payload.get("tempoEstudado").toString()));
+        registro.setTempoEstudado(Long.parseLong(payload.get("tempoEstudado").toString()));
         
         if (payload.get("dificuldade") != null) {
             registro.setDificuldade(payload.get("dificuldade").toString());
         }
-        if (payload.get("duracaoReal") != null) {
-            registro.setDuracaoReal(payload.get("duracaoReal").toString());
-        }
 
-        RegistroEstudo salvo = registroService.criarRegistro(registro, usuarioId);
+        RegistroEstudo salvo = registroService.criarRegistro(registro, disciplinaId, authenticatedUserId);
         return ResponseEntity.ok(salvo);
     }
 
     @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<List<RegistroEstudo>> listarPorUsuario(@PathVariable Long usuarioId) {
-        return ResponseEntity.ok(registroService.listarPorUsuario(usuarioId));
+    public ResponseEntity<List<RegistroEstudo>> listarPorUsuario(
+            @PathVariable Long usuarioId,
+            @AuthenticationPrincipal Long authenticatedUserId) {
+        UserAccess.requireOwner(usuarioId, authenticatedUserId);
+        return ResponseEntity.ok(registroService.listarPorUsuario(authenticatedUserId));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
-        registroService.excluirPorId(id); 
+    public ResponseEntity<Void> excluir(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Long authenticatedUserId) {
+        registroService.excluirPorId(id, authenticatedUserId);
         return ResponseEntity.noContent().build();
     }
 }

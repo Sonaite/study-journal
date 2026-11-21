@@ -195,16 +195,14 @@ export default function RegistroEstudo() {
   };
 
   const handleSalvarDefinitivo = async () => {
-    const horasEstudadas = (segundos / 3600).toFixed(2);
     const dataHoje = new Date().toISOString().split('T')[0];
 
     try {
       await estudoService.criar({
         data: dataHoje, 
         disciplinaId: Number(disciplinaIdSelecionada),
-        tempoEstudado: Number(horasEstudadas), 
+        tempoEstudado: segundos,
         dificuldade: dificuldade,
-        duracaoReal: formatarTempo(segundos),
         usuarioId: user.id
       });
       
@@ -228,15 +226,13 @@ export default function RegistroEstudo() {
     if (manualHoras === 0 && manualMinutos === 0) { mostrarFeedback("Informe o tempo.", "danger"); return; }
 
     const totalSegundos = (manualHoras * 3600) + (manualMinutos * 60);
-    const duracaoFormatada = `${manualHoras.toString().padStart(2, '0')}:${manualMinutos.toString().padStart(2, '0')}:00`;
 
     try {
       await estudoService.criar({
         data: manualData,
         disciplinaId: Number(manualDisciplinaId),
-        tempoEstudado: Number((totalSegundos / 3600).toFixed(2)),
+        tempoEstudado: totalSegundos,
         dificuldade: manualDificuldade,
-        duracaoReal: duracaoFormatada,
         usuarioId: user.id
       });
       

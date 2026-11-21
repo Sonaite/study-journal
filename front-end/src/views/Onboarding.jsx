@@ -24,17 +24,17 @@ export default function Onboarding() {
   const [habitoOutro, setHabitoOutro] = useState('');
 
   const opcoesObjetivo = [
-    'Aprender Programação',
-    'Passar em Concurso Público',
-    'Estudar para o ENEM',
-    'Aprender um Idioma'
+    'Estudar por 20 horas',
+    'Resolver 100 questões',
+    'Concluir 10 aulas',
+    'Ler 200 páginas'
   ];
 
   const opcoesHabito = [
-    'Estudar 1 hora por dia',
-    'Resolver 10 exercícios',
-    'Ler 20 páginas',
-    'Revisar anotações'
+    'Acordar cedo',
+    'Estudar por 1 hora ',
+    'Ler por 30 minutos',
+    'Praticar um idioma por 15 minutos'
   ];
 
   // Envia a confirmação de conclusão do onboarding para o servidor Java
@@ -170,8 +170,8 @@ export default function Onboarding() {
               <span className="p-3 bg-blue-50 dark:bg-blue-950/50 text-brand-blue rounded-2xl inline-block">
                 <FiTarget size={24} />
               </span>
-              <h2 className="text-2xl font-bold">1. Qual é o seu objetivo principal?</h2>
-              <p className="text-sm text-gray-400">Criaremos sua primeira meta para acompanhar no painel.</p>
+              <h2 className="text-2xl font-bold">1.Qual meta você deseja alcançar primeiro?</h2>
+              <p className="text-sm text-gray-400">Escolha uma opção para começar a acompanhar seu progresso. </p>
             </div>
 
             <div className="space-y-2">
@@ -231,8 +231,8 @@ export default function Onboarding() {
               <span className="p-3 bg-purple-50 dark:bg-purple-950/50 text-purple-600 rounded-2xl inline-block">
                 <FiRepeat size={24} />
               </span>
-              <h2 className="text-2xl font-bold">2. Qual hábito diário vai te ajudar?</h2>
-              <p className="text-sm text-gray-400">Pequenas ações diárias geram grandes resultados.</p>
+              <h2 className="text-2xl font-bold">2. Qual hábito de estudo você deseja desenvolver?</h2>
+              <p className="text-sm text-gray-400">Escolha uma atividade para praticar diariamente e acompanhar sua frequência.</p>
             </div>
 
             <div className="space-y-2">

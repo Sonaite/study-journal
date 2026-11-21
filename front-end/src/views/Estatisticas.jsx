@@ -23,13 +23,13 @@ export default function Estatisticas() {
 
         const agrupamento = registros.reduce((acumulador, registro) => {
           const nomeDisciplina = registro.disciplinaNome || 'Outros';
-          const tempo = Number(registro.tempoEstudado) || 0;
+          const tempoHoras = (Number(registro.tempoEstudado) || 0) / 3600;
 
           if (!acumulador[nomeDisciplina]) {
             acumulador[nomeDisciplina] = 0;
           }
           
-          acumulador[nomeDisciplina] += tempo;
+          acumulador[nomeDisciplina] += tempoHoras;
           return acumulador;
         }, {});
 

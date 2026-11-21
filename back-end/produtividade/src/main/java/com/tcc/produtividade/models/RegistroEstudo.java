@@ -27,12 +27,9 @@ public class RegistroEstudo {
     private LocalDate data;
 
     @Column(name = "tempo_estudado", nullable = false)
-    private Double tempoEstudado; 
+    private Long tempoEstudado;
 
     private String dificuldade;
-
-    @Column(name = "duracao_real")
-    private String duracaoReal; 
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "usuario_id", nullable = false)

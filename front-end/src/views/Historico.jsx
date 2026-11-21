@@ -178,13 +178,11 @@ export default function Historico() {
       {!carregando && (
         <div className="space-y-4">
           {historicoFiltrado.map(reg => {
-            // Formatação do tempo de estudo
-            const tempoHoras = Number(reg.tempoEstudado) || 0;
-            const tempoFormatado = reg.duracaoReal 
-              ? reg.duracaoReal 
-              : tempoHoras >= 1 
-                ? `${tempoHoras}h` 
-                : `${Math.round(tempoHoras * 60)} min`;
+            const totalSegundos = Number(reg.tempoEstudado) || 0;
+            const horas = Math.floor(totalSegundos / 3600);
+            const minutos = Math.floor((totalSegundos % 3600) / 60);
+            const segundos = totalSegundos % 60;
+            const tempoFormatado = `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
 
             // Cor da tag de dificuldade
             const dificuldade = reg.dificuldade || 'Normal';

@@ -4,6 +4,7 @@ import com.tcc.produtividade.models.Disciplina;
 import com.tcc.produtividade.models.User;
 import com.tcc.produtividade.repositories.DisciplinaRepository;
 import com.tcc.produtividade.repositories.UserRepository;
+import com.tcc.produtividade.security.UserAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -34,7 +35,10 @@ public class DisciplinaService {
         return disciplinaRepository.findByUsuarioId(usuarioId);
     }
 
-    public void excluirPorId(Long id) {
-        disciplinaRepository.deleteById(id);
+    public void excluirPorId(Long id, Long authenticatedUserId) {
+        Disciplina disciplina = disciplinaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Disciplina não encontrada"));
+        UserAccess.requireOwner(disciplina.getUsuarioId(), authenticatedUserId);
+        disciplinaRepository.delete(disciplina);
     }
 }

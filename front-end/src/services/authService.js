@@ -16,6 +16,15 @@ export const authService = {
     return await api.post('/autenticacao/login', credenciais);
   },
 
+  sessao: async () => {
+    return await api.get('/autenticacao/sessao');
+  },
+
+  logout: async () => {
+    await api.post('/autenticacao/logout');
+    api.clearCsrfToken();
+  },
+
   /**
    * Atualiza a flag do onboarding finalizado no banco.
    */

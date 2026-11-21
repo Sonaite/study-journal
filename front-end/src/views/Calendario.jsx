@@ -50,9 +50,9 @@ export default function Calendario() {
 
   const nomeMes = dataAtual.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
-  const formatarTempoCalendario = (valorDecimal) => {
-    const tempoNum = Number(valorDecimal) || 0;
-    const totalMinutos = Math.round(tempoNum * 60);
+  const formatarTempoCalendario = (tempoSegundos) => {
+    const tempoNum = Number(tempoSegundos) || 0;
+    const totalMinutos = Math.round(tempoNum / 60);
     
     if (totalMinutos < 60) return `${totalMinutos}m`;
     

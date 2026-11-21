@@ -4,6 +4,7 @@ import com.tcc.produtividade.models.Anotacao;
 import com.tcc.produtividade.models.User;
 import com.tcc.produtividade.repositories.AnotacaoRepository;
 import com.tcc.produtividade.repositories.UserRepository;
+import com.tcc.produtividade.security.UserAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,9 +34,10 @@ public class AnotacaoService {
     }
 
     @Transactional
-    public Anotacao atualizar(Long id, Anotacao anotacaoAtualizada) {
+    public Anotacao atualizar(Long id, Anotacao anotacaoAtualizada, Long authenticatedUserId) {
         Anotacao anotacaoExistente = anotacaoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Anotação não encontrada"));
+        UserAccess.requireOwner(anotacaoExistente.getUser().getId(), authenticatedUserId);
 
         anotacaoExistente.setTitulo(anotacaoAtualizada.getTitulo());
         anotacaoExistente.setConteudo(anotacaoAtualizada.getConteudo());
@@ -44,16 +46,20 @@ public class AnotacaoService {
     }
 
     @Transactional
-    public Anotacao toggleFixar(Long id) {
+    public Anotacao toggleFixar(Long id, Long authenticatedUserId) {
         Anotacao anotacao = anotacaoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Anotação não encontrada"));
+        UserAccess.requireOwner(anotacao.getUser().getId(), authenticatedUserId);
         
         anotacao.setFixada(!anotacao.isFixada());
         return anotacaoRepository.save(anotacao);
     }
 
     @Transactional
-    public void excluir(Long id) {
-        anotacaoRepository.deleteById(id);
+    public void excluir(Long id, Long authenticatedUserId) {
+        Anotacao anotacao = anotacaoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Anotação não encontrada"));
+        UserAccess.requireOwner(anotacao.getUser().getId(), authenticatedUserId);
+        anotacaoRepository.delete(anotacao);
     }
 }

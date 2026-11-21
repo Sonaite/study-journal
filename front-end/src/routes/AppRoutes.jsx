@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 
@@ -17,13 +16,19 @@ import Estatisticas from '../views/Estatisticas';
 import Historico from '../views/Historico';
 import Configuracoes from '../views/Configuracoes';
 
+function PrivateRoute({ children }) {
+  const { user, sessionLoading, sessionError } = useApp();
+
+  if (sessionLoading) {
+    return <div role="status" className="p-6 text-center text-gray-500">Validando sua sessão...</div>;
+  }
+  if (sessionError) {
+    return <div role="alert" className="p-6 text-center text-red-600">{sessionError}</div>;
+  }
+  return user?.nome || user?.email ? children : <Navigate to="/login" replace />;
+}
+
 export default function AppRoutes() {
-  const { user } = useApp();
-
-  const PrivateRoute = ({ children }) => {
-    return user?.nome || user?.email ? children : <Navigate to="/login" replace />;
-  };
-
   return (
     <BrowserRouter>
       <Routes>

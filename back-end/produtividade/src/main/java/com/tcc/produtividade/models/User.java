@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
 import lombok.ToString;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
@@ -15,7 +14,6 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 @ToString
 public class User {
 
@@ -67,6 +65,25 @@ public class User {
 
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RegistroEstudo> registrosEstudo;
+
+    public User(Long id, Boolean onboardingComplete, String nome, String email, String senha,
+                String curso, String objetivo, LocalDateTime dataCadastro, List<Anotacao> anotacoes,
+                List<Disciplina> disciplinas, List<Habito> habitos, List<Meta> metas,
+                List<RegistroEstudo> registrosEstudo) {
+        this.id = id;
+        this.onboardingComplete = onboardingComplete;
+        this.nome = nome;
+        this.email = email;
+        this.senha = senha;
+        this.curso = curso;
+        this.objetivo = objetivo;
+        this.dataCadastro = dataCadastro;
+        this.anotacoes = anotacoes;
+        this.disciplinas = disciplinas;
+        this.habitos = habitos;
+        this.metas = metas;
+        this.registrosEstudo = registrosEstudo;
+    }
 
     @PrePersist 
     protected void onCreate() {

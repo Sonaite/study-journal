@@ -2,6 +2,7 @@ package com.tcc.produtividade.services;
 
 import com.tcc.produtividade.models.User;
 import com.tcc.produtividade.repositories.UserRepository;
+import com.tcc.produtividade.security.UserAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,7 +19,8 @@ public class UserService {
     private PasswordEncoder passwordEncoder; // Usado para a troca de senha
 
     // 1. Atualizar Perfil
-    public User atualizarPerfil(Long id, Map<String, Object> payload) {
+    public User atualizarPerfil(Long id, Long authenticatedUserId, Map<String, Object> payload) {
+        UserAccess.requireOwner(id, authenticatedUserId);
         User usuario = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
@@ -34,7 +36,8 @@ public class UserService {
     }
 
     // 2. Alterar Senha
-    public void alterarSenha(Long id, String senhaAtual, String novaSenha) {
+    public void alterarSenha(Long id, Long authenticatedUserId, String senhaAtual, String novaSenha) {
+        UserAccess.requireOwner(id, authenticatedUserId);
         User usuario = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
@@ -50,7 +53,8 @@ public class UserService {
 
     // 3. Excluir Conta
     @Transactional
-    public void excluirConta(Long id) {
+    public void excluirConta(Long id, Long authenticatedUserId) {
+        UserAccess.requireOwner(id, authenticatedUserId);
         User usuario = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
         
