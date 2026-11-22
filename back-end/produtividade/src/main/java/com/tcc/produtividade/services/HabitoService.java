@@ -42,6 +42,17 @@ public class HabitoService {
     public List<Habito> listarHabitosPorUsuario(Long usuarioId) {
         return habitoRepository.findByUsuarioId(usuarioId);
     }
+
+    public Habito editarHabito(Long id, String nome, String frequencia, Long authenticatedUserId) {
+        Habito habito = habitoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Hábito não encontrado!"));
+        UserAccess.requireOwner(habito.getUsuarioId(), authenticatedUserId);
+
+        habito.setNome(nome);
+        habito.setFrequencia(frequencia);
+        return habitoRepository.save(habito);
+    }
+
 // Método para alternar o status do dia (Check/Uncheck na bolinha verde)
     public void alternarDiaHabito(Long habitoId, LocalDate data, Long authenticatedUserId) {
         Habito habito = habitoRepository.findById(habitoId)

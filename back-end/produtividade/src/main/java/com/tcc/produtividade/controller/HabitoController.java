@@ -43,6 +43,19 @@ public class HabitoController {
         return ResponseEntity.ok(habitos);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Habito> editar(
+            @PathVariable Long id,
+            @RequestBody Habito dadosAtualizados,
+            @AuthenticationPrincipal Long authenticatedUserId) {
+        Habito habitoAtualizado = habitoService.editarHabito(
+                id,
+                dadosAtualizados.getNome(),
+                dadosAtualizados.getFrequencia(),
+                authenticatedUserId);
+        return ResponseEntity.ok(habitoAtualizado);
+    }
+
     // Rota PUT: Alterna o status da bolinha do dia. JSON esperado: { "data": "2026-07-30" }
     @PutMapping("/{id}/toggle")
     public ResponseEntity<Void> alternarDia(

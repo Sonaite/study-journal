@@ -25,6 +25,13 @@ export const habitoService = {
   },
 
   /**
+   * Atualiza nome e frequência de um hábito.
+   */
+  editar: async (habitoId, dadosAtualizados) => {
+    return await api.put(`/habitos/${habitoId}`, dadosAtualizados);
+  },
+
+  /**
    * Deleta permanentemente um hábito do sistema.
    */
   excluir: async (habitoId) => {

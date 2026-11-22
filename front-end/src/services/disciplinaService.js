@@ -9,6 +9,10 @@ export const disciplinaService = {
     const response = await api.get(`/disciplinas/usuario/${usuarioId}`);
     return response?.data !== undefined ? response.data : response;
   },
+  editar: async (id, dadosAtualizados) => {
+    const response = await api.put(`/disciplinas/${id}`, dadosAtualizados);
+    return response?.data !== undefined ? response.data : response;
+  },
   excluir: async (id) => {
     const response = await api.delete(`/disciplinas/${id}`);
     return response?.data !== undefined ? response.data : response;

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { estudoService } from '../services/estudoService';
 import { disciplinaService } from '../services/disciplinaService';
-import { FiPlay, FiPause, FiSquare, FiCheck, FiX, FiSettings, FiPlus, FiTrash2, FiCalendar, FiAlertTriangle, FiCheckCircle, FiInfo } from 'react-icons/fi';
+import { FiPlay, FiPause, FiSquare, FiCheck, FiX, FiSettings, FiPlus, FiTrash2, FiCalendar, FiAlertTriangle, FiCheckCircle, FiInfo, FiEdit } from 'react-icons/fi';
 
 export default function RegistroEstudo() {
   const { user } = useApp();
@@ -26,6 +26,7 @@ export default function RegistroEstudo() {
   // 🌟 NOVOS ESTADOS PARA FEEDBACK VISUAL (Toast e Modal de Exclusão)
   const [toast, setToast] = useState({ show: false, texto: '', tipo: 'success' });
   const [modalExclusao, setModalExclusao] = useState({ show: false, obj: null });
+  const [modalEdicaoDisciplina, setModalEdicaoDisciplina] = useState({ show: false, obj: null, nome: '' });
 
   const [dificuldade, setDificuldade] = useState('Normal');
   const [isAdicionando, setIsAdicionando] = useState(false);
@@ -149,6 +150,40 @@ export default function RegistroEstudo() {
       mostrarFeedback("Nova disciplina criada!", "success");
     } catch (error) {
       mostrarFeedback("Erro ao salvar disciplina.", "danger");
+    }
+  };
+
+  const handleIniciarEdicaoDisciplina = (disciplina, e) => {
+    e.stopPropagation();
+    setModalEdicaoDisciplina({ show: true, obj: disciplina, nome: disciplina.nome || '' });
+  };
+
+  const handleSalvarEdicaoDisciplina = async (e) => {
+    e.preventDefault();
+    const nome = modalEdicaoDisciplina.nome.trim();
+    if (!nome) {
+      mostrarFeedback("Informe o nome da disciplina.", "danger");
+      return;
+    }
+
+    const nomeDuplicado = materiasObjeto.some(disciplina =>
+      disciplina.id !== modalEdicaoDisciplina.obj.id
+      && disciplina.nome.trim().toLowerCase() === nome.toLowerCase()
+    );
+    if (nomeDuplicado) {
+      mostrarFeedback("Você já possui uma disciplina com esse nome.", "danger");
+      return;
+    }
+
+    try {
+      const atualizada = await disciplinaService.editar(modalEdicaoDisciplina.obj.id, { nome });
+      setMateriasObjeto(disciplinas => disciplinas.map(disciplina =>
+        disciplina.id === atualizada.id ? atualizada : disciplina
+      ));
+      setModalEdicaoDisciplina({ show: false, obj: null, nome: '' });
+      mostrarFeedback("Disciplina atualizada com sucesso!", "success");
+    } catch (error) {
+      mostrarFeedback("Erro ao atualizar disciplina: " + error.message, "danger");
     }
   };
 
@@ -521,12 +556,58 @@ export default function RegistroEstudo() {
               {materiasObjeto.map(mat => (
                 <div key={mat.id} className="flex justify-between items-center bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-transparent hover:border-gray-200 transition-colors">
                   <span className="flex-1 text-left font-semibold text-gray-700 dark:text-gray-200">{mat.nome}</span>
-                  {/* 🌟 Botão de Lixeira agora ativa o Modal de Aviso */}
+                  <button
+                    type="button"
+                    onClick={(e) => handleIniciarEdicaoDisciplina(mat, e)}
+                    aria-label={`Editar disciplina ${mat.nome}`}
+                    className="p-2 text-gray-400 hover:text-brand-lightBlue transition-colors rounded-lg"
+                  >
+                    <FiEdit size={16} />
+                  </button>
                   <button onClick={(e) => handleSolicitarExclusaoMateria(mat, e)} className="p-2 text-gray-400 hover:text-red-500 transition-colors rounded-lg"><FiTrash2 size={16} /></button>
                 </div>
               ))}
             </div>
           </div>
+        </div>
+      )}
+
+      {modalEdicaoDisciplina.show && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-[130] fade-in">
+          <form
+            onSubmit={handleSalvarEdicaoDisciplina}
+            className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft w-full max-w-sm space-y-4 animate-in zoom-in-95"
+          >
+            <h2 className="text-lg font-bold">Editar Disciplina</h2>
+            <div>
+              <label htmlFor="disciplina-nome" className="text-xs text-gray-400 font-semibold mb-1 block">Nome</label>
+              <input
+                id="disciplina-nome"
+                type="text"
+                required
+                maxLength={100}
+                autoFocus
+                value={modalEdicaoDisciplina.nome}
+                onChange={e => setModalEdicaoDisciplina(estado => ({ ...estado, nome: e.target.value }))}
+                className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-brand-blue/20 outline-none dark:text-white"
+              />
+            </div>
+            <div className="flex justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+              <button
+                type="button"
+                onClick={() => setModalEdicaoDisciplina({ show: false, obj: null, nome: '' })}
+                className="px-4 py-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-lightBlue text-white font-medium transition-all"
+              >
+                Salvar alterações
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

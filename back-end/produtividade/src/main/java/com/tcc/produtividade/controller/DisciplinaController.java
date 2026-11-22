@@ -38,6 +38,18 @@ public class DisciplinaController {
         return ResponseEntity.ok(disciplinaService.listarPorUsuario(authenticatedUserId));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Disciplina> editar(
+            @PathVariable Long id,
+            @RequestBody Disciplina dadosAtualizados,
+            @AuthenticationPrincipal Long authenticatedUserId) {
+        Disciplina disciplinaAtualizada = disciplinaService.editarDisciplina(
+                id,
+                dadosAtualizados.getNome(),
+                authenticatedUserId);
+        return ResponseEntity.ok(disciplinaAtualizada);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(
             @PathVariable Long id,

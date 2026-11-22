@@ -35,6 +35,26 @@ public class DisciplinaService {
         return disciplinaRepository.findByUsuarioId(usuarioId);
     }
 
+    public Disciplina editarDisciplina(Long id, String nome, Long authenticatedUserId) {
+        Disciplina disciplina = disciplinaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Disciplina não encontrada"));
+        UserAccess.requireOwner(disciplina.getUsuarioId(), authenticatedUserId);
+
+        String nomeNormalizado = nome == null ? "" : nome.trim();
+        if (nomeNormalizado.isEmpty()) {
+            throw new IllegalArgumentException("O nome da disciplina não pode ficar vazio.");
+        }
+
+        disciplinaRepository.findByNomeAndUsuarioId(nomeNormalizado, disciplina.getUsuarioId())
+                .filter(outra -> !outra.getId().equals(id))
+                .ifPresent(outra -> {
+                    throw new IllegalArgumentException("Você já possui uma disciplina com esse nome.");
+                });
+
+        disciplina.setNome(nomeNormalizado);
+        return disciplinaRepository.save(disciplina);
+    }
+
     public void excluirPorId(Long id, Long authenticatedUserId) {
         Disciplina disciplina = disciplinaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Disciplina não encontrada"));

@@ -1,13 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext'; 
 import { habitoService } from '../services/habitoService';
-import { FiPlus, FiTrash2, FiCheck } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiCheck, FiEdit } from 'react-icons/fi';
 
 export default function Habitos() {
   const { user } = useApp(); 
   const [habitos, setHabitos] = useState([]);
   const [novoHabitoNome, setNovoHabitoNome] = useState('');
   const [carregando, setCarregando] = useState(true);
+  const [habitoEditando, setHabitoEditando] = useState(null);
+  const [formEdicao, setFormEdicao] = useState({ nome: '', frequencia: '' });
+  const [feedback, setFeedback] = useState(null);
+
+  const mostrarFeedback = (texto, tipo = 'success') => {
+    setFeedback({ texto, tipo });
+    setTimeout(() => setFeedback(null), 3000);
+  };
 
   // 🗓️ GERAÇÃO DINÂMICA DA JANELA DESLIZANTE (Últimos 7 dias a partir de hoje)
   const obterUltimosDias = () => {
@@ -120,12 +128,72 @@ export default function Habitos() {
     }
   };
 
+  const iniciarEdicao = (habito) => {
+    setHabitoEditando(habito);
+    setFormEdicao({
+      nome: habito.nome || '',
+      frequencia: habito.frequencia || 'Diário'
+    });
+  };
+
+  const handleSalvarEdicao = async (e) => {
+    e.preventDefault();
+    const nome = formEdicao.nome.trim();
+    const frequencia = formEdicao.frequencia.trim();
+
+    if (!nome || !frequencia) {
+      mostrarFeedback('Preencha o nome e a frequência do hábito.', 'danger');
+      return;
+    }
+
+    const nomeDuplicado = habitos.some(habito =>
+      habito.id !== habitoEditando.id
+      && habito.nome.trim().toLowerCase() === nome.toLowerCase()
+    );
+    if (nomeDuplicado) {
+      mostrarFeedback('Você já possui um hábito com esse nome.', 'danger');
+      return;
+    }
+
+    try {
+      await habitoService.editar(habitoEditando.id, { nome, frequencia });
+      setHabitos(habitosAtuais => habitosAtuais.map(habito =>
+        habito.id === habitoEditando.id ? { ...habito, nome, frequencia } : habito
+      ));
+      setHabitoEditando(null);
+      mostrarFeedback('Hábito atualizado com sucesso!', 'success');
+    } catch (error) {
+      mostrarFeedback(`Erro ao atualizar hábito: ${error.message}`, 'danger');
+    }
+  };
+
   if (carregando) {
     return <div className="p-6 text-gray-400">Carregando seus hábitos...</div>;
   }
 
   return (
     <div className="p-6 space-y-6 fade-in">
+      {feedback && (
+        <div
+          role="status"
+          className={`fixed top-6 right-6 z-[100] rounded-xl px-5 py-3 text-sm font-semibold shadow-lg ${
+            feedback.tipo === 'success'
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+              : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
+          }`}
+        >
+          {feedback.texto}
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="ml-3 opacity-70 hover:opacity-100"
+            aria-label="Fechar mensagem"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div>
         <h1 className="text-2xl font-bold">Rastreador de Hábitos</h1>
         <p className="text-gray-400">Mantenha a consistência preenchendo os círculos diariamente.</p>
@@ -187,10 +255,19 @@ export default function Habitos() {
                   })}
 
                   <td className="p-4 text-right">
+                    <button
+                      type="button"
+                      onClick={() => iniciarEdicao(hab)}
+                      className="text-gray-400 hover:text-brand-lightBlue p-2 transition-colors"
+                      aria-label={`Editar hábito ${hab.nome}`}
+                    >
+                      <FiEdit />
+                    </button>
                     <button 
                       type="button"
                       onClick={() => handleExcluirHabito(hab.id)} 
                       className="text-gray-400 hover:text-feedback-danger p-2 transition-colors"
+                      aria-label={`Excluir hábito ${hab.nome}`}
                     >
                       <FiTrash2 />
                     </button>
@@ -208,6 +285,56 @@ export default function Habitos() {
           </table>
         </div>
       </div>
+
+      {habitoEditando && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 fade-in">
+          <form
+            onSubmit={handleSalvarEdicao}
+            className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft w-full max-w-md space-y-4 animate-in zoom-in-95"
+          >
+            <h2 className="text-xl font-bold dark:text-white">Editar Hábito</h2>
+            <div>
+              <label htmlFor="habito-nome" className="text-xs text-gray-400 font-semibold mb-1 block">Nome</label>
+              <input
+                id="habito-nome"
+                type="text"
+                required
+                maxLength={100}
+                value={formEdicao.nome}
+                onChange={e => setFormEdicao({ ...formEdicao, nome: e.target.value })}
+                className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-brand-blue/20 outline-none dark:text-white"
+              />
+            </div>
+            <div>
+              <label htmlFor="habito-frequencia" className="text-xs text-gray-400 font-semibold mb-1 block">Frequência</label>
+              <input
+                id="habito-frequencia"
+                type="text"
+                required
+                maxLength={50}
+                value={formEdicao.frequencia}
+                onChange={e => setFormEdicao({ ...formEdicao, frequencia: e.target.value })}
+                className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-brand-blue/20 outline-none dark:text-white"
+              />
+            </div>
+            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+              <button
+                type="button"
+                onClick={() => setHabitoEditando(null)}
+                className="px-4 py-2 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-brand-blue hover:bg-brand-lightBlue text-white font-medium transition-all"
+              >
+                Salvar alterações
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
