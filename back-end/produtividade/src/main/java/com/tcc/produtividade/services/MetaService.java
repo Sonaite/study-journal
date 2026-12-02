@@ -13,6 +13,13 @@ import java.util.List;
 @Service
 public class MetaService {
 
+    public static void validarMetaTotal(int metaTotal) {
+        if (metaTotal <= 0) {
+            throw new IllegalArgumentException(
+                    "O total da meta deve ser maior que zero.");
+        }
+    }
+
     @Autowired
     private MetaRepository metaRepository;
 
@@ -21,6 +28,8 @@ public class MetaService {
 
     // Busca o usuário real no banco antes de criar a meta
     public Meta criarMeta(String nome, int jaRealizado, int metaTotal, String unidade, LocalDate prazoFinal, Long usuarioId) {
+        validarMetaTotal(metaTotal);
+
         User usuario = userRepository.findById(usuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o ID: " + usuarioId));
 
@@ -33,24 +42,26 @@ public class MetaService {
     }
 
     public Meta editarMeta(Long id, Meta dadosAtualizados, Long authenticatedUserId) {
+        validarMetaTotal(dadosAtualizados.getMetaTotal());
+
         Meta metaExistente = metaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Meta não encontrada!"));
         UserAccess.requireOwner(metaExistente.getUsuarioId(), authenticatedUserId);
 
+        boolean concluidaAntes = metaExistente.isConcluida();
+
         metaExistente.setNome(dadosAtualizados.getNome());
-        metaExistente.setDescricao(dadosAtualizados.getNome());
         metaExistente.setJaRealizado(dadosAtualizados.getJaRealizado());
         metaExistente.setMetaTotal(dadosAtualizados.getMetaTotal());
         metaExistente.setUnidade(dadosAtualizados.getUnidade());
         metaExistente.setPrazoFinal(dadosAtualizados.getPrazoFinal());
 
-        boolean concluida = metaExistente.getJaRealizado() >= metaExistente.getMetaTotal();
-        if (concluida && !metaExistente.isConcluida()) {
+        boolean concluidaAgora = metaExistente.isConcluida();
+        if (concluidaAgora && !concluidaAntes) {
             metaExistente.setDataFim(LocalDate.now());
-        } else if (!concluida) {
+        } else if (!concluidaAgora) {
             metaExistente.setDataFim(null);
         }
-        metaExistente.setConcluida(concluida);
 
         return metaRepository.save(metaExistente);
     }

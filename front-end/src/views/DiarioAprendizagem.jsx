@@ -172,7 +172,7 @@ const handleToggleFixar = async (id) => {
             </div>
             <h3 className="text-xl font-bold mb-2">Excluir anotação?</h3>
             <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
-              Esta ação não pode ser desfeita. A anotação será apagada permanentemente do seu diário.
+              Esta ação não pode ser desfeita. A anotação será apagada permanentemente.
             </p>
             <div className="flex gap-3 w-full">
               <button 
@@ -194,7 +194,7 @@ const handleToggleFixar = async (id) => {
 
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Diário de Aprendizagem</h1>
+          <h1 className="text-2xl font-bold">Anotações</h1>
           <p className="text-gray-400 text-sm">Registre insights, resumos e reflexões sobre sua evolução.</p>
         </div>
         <Button onClick={() => { setEditId(null); setTitulo(''); setConteudo(''); setShowEditor(true); }}>
@@ -280,7 +280,7 @@ const handleToggleFixar = async (id) => {
             className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft w-full max-w-4xl h-[85vh] flex flex-col justify-between border border-gray-100 dark:border-gray-800 animate-in fade-in zoom-in-95"
           >
             <div className="space-y-4 flex-1 flex flex-col overflow-hidden">
-              <h2 className="text-xl font-bold">{editId ? 'Editar Anotação' : 'Nova Anotação no Diário'}</h2>
+              <h2 className="text-xl font-bold">{editId ? 'Editar Anotação' : 'Nova Anotação'}</h2>
               
               <Input 
                 type="text" 
@@ -301,7 +301,7 @@ const handleToggleFixar = async (id) => {
                 Cancelar
               </Button>
               <Button type="submit">
-                Salvar no Diário
+                Salvar Anotação
               </Button>
             </div>
           </form>

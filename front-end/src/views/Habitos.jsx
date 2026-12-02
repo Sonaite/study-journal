@@ -132,7 +132,7 @@ export default function Habitos() {
     setHabitoEditando(habito);
     setFormEdicao({
       nome: habito.nome || '',
-      frequencia: habito.frequencia || 'Diário'
+      frequencia: habito.frequencia === 'Semanal' ? 'Semanal' : 'Diário'
     });
   };
 
@@ -307,15 +307,16 @@ export default function Habitos() {
             </div>
             <div>
               <label htmlFor="habito-frequencia" className="text-xs text-gray-400 font-semibold mb-1 block">Frequência</label>
-              <input
+              <select
                 id="habito-frequencia"
-                type="text"
                 required
-                maxLength={50}
                 value={formEdicao.frequencia}
                 onChange={e => setFormEdicao({ ...formEdicao, frequencia: e.target.value })}
                 className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-brand-blue/20 outline-none dark:text-white"
-              />
+              >
+                <option value="Diário">Diário</option>
+                <option value="Semanal">Semanal</option>
+              </select>
             </div>
             <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
               <button

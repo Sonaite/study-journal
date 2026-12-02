@@ -8,13 +8,25 @@ import com.tcc.produtividade.repositories.RegistroHabitoRepository;
 import com.tcc.produtividade.repositories.UserRepository;
 import com.tcc.produtividade.security.UserAccess;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class HabitoService {
+
+    private static final Set<String> FREQUENCIAS_VALIDAS =
+            Set.of("Diário", "Semanal");
+
+    public static void validarFrequencia(String frequencia) {
+        if (frequencia == null || !FREQUENCIAS_VALIDAS.contains(frequencia)) {
+            throw new IllegalArgumentException(
+                    "Frequência inválida. Use: Diário ou Semanal.");
+        }
+    }
 
     @Autowired
     private HabitoRepository habitoRepository;
@@ -27,6 +39,8 @@ public class HabitoService {
 
     // Método para criar um novo hábito vinculado a um usuário
     public Habito criarHabito(String nome, String frequencia, Long usuarioId) {
+        validarFrequencia(frequencia);
+
         // Busca o usuário no banco de dados para garantir que ele existe
         User usuario = userRepository.findById(usuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado!"));
@@ -44,6 +58,8 @@ public class HabitoService {
     }
 
     public Habito editarHabito(Long id, String nome, String frequencia, Long authenticatedUserId) {
+        validarFrequencia(frequencia);
+
         Habito habito = habitoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Hábito não encontrado!"));
         UserAccess.requireOwner(habito.getUsuarioId(), authenticatedUserId);
@@ -76,7 +92,14 @@ public class HabitoService {
         } else {
             // Se não existia, significa que ele quer MARCAR (ficar verde)
             RegistroHabito novoRegistro = new RegistroHabito(data, habito);
-            registroHabitoRepository.save(novoRegistro);
+            try {
+                registroHabitoRepository.save(novoRegistro);
+            } catch (DataIntegrityViolationException e) {
+                if (registroHabitoRepository.findByHabitoIdAndData(habitoId, data).isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "Não foi possível registrar o hábito nesta data.");
+                }
+            }
         }
     }
 

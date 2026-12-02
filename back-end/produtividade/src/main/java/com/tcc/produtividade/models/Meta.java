@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;
 
 @Getter
@@ -19,16 +20,11 @@ public class Meta {
     @Column(nullable = false) 
     private String nome;
 
-    private String descricao;
-
     @Column(name = "data_inicio")
     private LocalDate dataInicio;
 
     @Column(name = "data_fim")
     private LocalDate dataFim; 
-
-    @Column(nullable = false)
-    private boolean concluida = false; 
 
     // Relacionamento real com o Usuário
     @ManyToOne(fetch = FetchType.EAGER)
@@ -52,19 +48,22 @@ public class Meta {
         return usuario != null ? usuario.getId() : null;
     }
 
+    @JsonProperty(value = "concluida", access = JsonProperty.Access.READ_ONLY)
+    public boolean isConcluida() {
+        return metaTotal > 0 && jaRealizado >= metaTotal;
+    }
+
     public Meta() {
     }
 
     public Meta(String nome, int jaRealizado, int metaTotal, String unidade, LocalDate prazoFinal, User usuario) {
         this.nome = nome;
-        this.descricao = nome; // Mantém preenchido para satisfazer a coluna no MySQL
         this.jaRealizado = jaRealizado;
         this.metaTotal = metaTotal;
         this.unidade = unidade;
         this.prazoFinal = prazoFinal;
         this.usuario = usuario;
         this.dataInicio = LocalDate.now();
-        this.concluida = jaRealizado >= metaTotal;
-        this.dataFim = this.concluida ? LocalDate.now() : null;
+        this.dataFim = isConcluida() ? LocalDate.now() : null;
     }
 }

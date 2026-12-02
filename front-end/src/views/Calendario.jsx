@@ -44,7 +44,15 @@ export default function Calendario() {
 
   const mudarMes = (direcao) => {
     const novaData = new Date(dataAtual);
+    const diaOriginal = novaData.getDate();
+    novaData.setDate(1);
     novaData.setMonth(novaData.getMonth() + direcao);
+    const ultimoDiaDoMes = new Date(
+      novaData.getFullYear(),
+      novaData.getMonth() + 1,
+      0
+    ).getDate();
+    novaData.setDate(Math.min(diaOriginal, ultimoDiaDoMes));
     setDataAtual(novaData);
   };
 

@@ -19,25 +19,29 @@ public class MetaController {
     private MetaService metaService;
 
     @PostMapping
-    public ResponseEntity<Meta> salvarMeta(
+    public ResponseEntity<?> salvarMeta(
             @RequestBody Map<String, Object> payload,
             @AuthenticationPrincipal Long authenticatedUserId) {
-        String nome = (String) payload.get("nome");
-        int jaRealizado = Integer.parseInt(payload.get("jaRealizado").toString());
-        int metaTotal = Integer.parseInt(payload.get("metaTotal").toString());
-        String unidade = (String) payload.get("unidade");
-        if (payload.get("usuarioId") != null) {
-            UserAccess.requireOwner(Long.valueOf(payload.get("usuarioId").toString()), authenticatedUserId);
-        }
-        
-        LocalDate prazoFinal = null;
-        Object prazoObj = payload.get("prazoFinal");
-        if (prazoObj != null && !prazoObj.toString().trim().isEmpty()) {
-            prazoFinal = LocalDate.parse(prazoObj.toString().trim());
-        }
+        try {
+            String nome = (String) payload.get("nome");
+            int jaRealizado = Integer.parseInt(payload.get("jaRealizado").toString());
+            int metaTotal = Integer.parseInt(payload.get("metaTotal").toString());
+            String unidade = (String) payload.get("unidade");
+            if (payload.get("usuarioId") != null) {
+                UserAccess.requireOwner(Long.valueOf(payload.get("usuarioId").toString()), authenticatedUserId);
+            }
 
-        Meta metaSalva = metaService.criarMeta(nome, jaRealizado, metaTotal, unidade, prazoFinal, authenticatedUserId);
-        return ResponseEntity.ok(metaSalva);
+            LocalDate prazoFinal = null;
+            Object prazoObj = payload.get("prazoFinal");
+            if (prazoObj != null && !prazoObj.toString().trim().isEmpty()) {
+                prazoFinal = LocalDate.parse(prazoObj.toString().trim());
+            }
+
+            Meta metaSalva = metaService.criarMeta(nome, jaRealizado, metaTotal, unidade, prazoFinal, authenticatedUserId);
+            return ResponseEntity.ok(metaSalva);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @GetMapping("/usuario/{usuarioId}")
@@ -50,12 +54,16 @@ public class MetaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Meta> editar(
+    public ResponseEntity<?> editar(
             @PathVariable Long id,
             @RequestBody Meta dadosAtualizados,
             @AuthenticationPrincipal Long authenticatedUserId) {
-        Meta metaAtualizada = metaService.editarMeta(id, dadosAtualizados, authenticatedUserId);
-        return ResponseEntity.ok(metaAtualizada);
+        try {
+            Meta metaAtualizada = metaService.editarMeta(id, dadosAtualizados, authenticatedUserId);
+            return ResponseEntity.ok(metaAtualizada);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")

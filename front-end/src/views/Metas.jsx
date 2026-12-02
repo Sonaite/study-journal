@@ -53,6 +53,11 @@ export default function Metas() {
     const jaRealizadoNum = Number(formData.jaRealizado);
     const metaTotalNum = Number(formData.metaTotal);
 
+    if (!Number.isFinite(metaTotalNum) || metaTotalNum <= 0) {
+      mostrarFeedback("O total da meta deve ser maior que zero.", "danger");
+      return;
+    }
+
     if (jaRealizadoNum > metaTotalNum) {
       mostrarFeedback("O valor realizado não pode ser maior que o total da meta!", "danger");
       return;
@@ -67,8 +72,7 @@ export default function Metas() {
           jaRealizado: jaRealizadoNum,
           metaTotal: metaTotalNum,
           unidade: formData.unidade,
-          prazoFinal: formData.prazoFinal || null,
-          concluida: jaRealizadoNum >= metaTotalNum
+          prazoFinal: formData.prazoFinal || null
         };
         
         await metaService.editar(editId, dadosAtualizados);
@@ -88,7 +92,13 @@ export default function Metas() {
 
       await carregarMetas();
       setShowModal(false);
-      setFormData({ nome: '', jaRealizado: 0, metaTotal: 100, unidade: 'Horas', prazoFinal: '' });
+      setFormData({
+        nome: '',
+        jaRealizado: 0,
+        metaTotal: 100,
+        unidade: 'Horas',
+        prazoFinal: ''
+      });
     } catch (error) {
       mostrarFeedback("Erro ao salvar meta: " + error.message, "danger");
     }
@@ -190,13 +200,19 @@ export default function Metas() {
           <h1 className="text-2xl font-bold">Minhas Metas</h1>
           <p className="text-gray-400">Acompanhe seu progresso de forma quantitativa.</p>
         </div>
-        <button 
+        <button
           type="button"
-          onClick={() => { 
-            setEditId(null); 
-            setFormData({ nome: '', jaRealizado: 0, metaTotal: 100, unidade: 'Horas', prazoFinal: '' }); 
-            setShowModal(true); 
-          }} 
+          onClick={() => {
+            setEditId(null);
+            setFormData({
+              nome: '',
+              jaRealizado: 0,
+              metaTotal: 100,
+              unidade: 'Horas',
+              prazoFinal: ''
+            });
+            setShowModal(true);
+          }}
           className="bg-brand-blue hover:bg-brand-lightBlue text-white px-4 py-2 rounded-xl flex items-center gap-2 transition-all active:scale-[0.98]"
         >
           <FiPlus /> Nova Meta
@@ -295,7 +311,7 @@ export default function Metas() {
               onChange={e => setFormData({...formData, nome: e.target.value})} 
               className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent focus:ring-2 focus:ring-brand-blue/20 outline-none transition-all dark:text-white" 
             />
-            
+
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="text-xs text-gray-400 font-semibold mb-1 block">Já realizado</label>

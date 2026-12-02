@@ -18,16 +18,20 @@ public class DisciplinaController {
     private DisciplinaService disciplinaService;
 
     @PostMapping
-    public ResponseEntity<Disciplina> salvar(
+    public ResponseEntity<?> salvar(
             @RequestBody Map<String, Object> payload,
             @AuthenticationPrincipal Long authenticatedUserId) {
-        String nome = (String) payload.get("nome");
-        if (payload.get("usuarioId") != null) {
-            UserAccess.requireOwner(Long.valueOf(payload.get("usuarioId").toString()), authenticatedUserId);
-        }
+        try {
+            String nome = (String) payload.get("nome");
+            if (payload.get("usuarioId") != null) {
+                UserAccess.requireOwner(Long.valueOf(payload.get("usuarioId").toString()), authenticatedUserId);
+            }
 
-        Disciplina salva = disciplinaService.criarDisciplina(nome, authenticatedUserId);
-        return ResponseEntity.ok(salva);
+            Disciplina salva = disciplinaService.criarDisciplina(nome, authenticatedUserId);
+            return ResponseEntity.ok(salva);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @GetMapping("/usuario/{usuarioId}")
@@ -39,15 +43,19 @@ public class DisciplinaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Disciplina> editar(
+    public ResponseEntity<?> editar(
             @PathVariable Long id,
             @RequestBody Disciplina dadosAtualizados,
             @AuthenticationPrincipal Long authenticatedUserId) {
-        Disciplina disciplinaAtualizada = disciplinaService.editarDisciplina(
-                id,
-                dadosAtualizados.getNome(),
-                authenticatedUserId);
-        return ResponseEntity.ok(disciplinaAtualizada);
+        try {
+            Disciplina disciplinaAtualizada = disciplinaService.editarDisciplina(
+                    id,
+                    dadosAtualizados.getNome(),
+                    authenticatedUserId);
+            return ResponseEntity.ok(disciplinaAtualizada);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")

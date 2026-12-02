@@ -9,7 +9,13 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @Entity
-@Table(name = "registro_habitos")
+@Table(
+    name = "registro_habitos",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_registro_habito_data",
+        columnNames = {"habito_id", "data"}
+    )
+)
 public class RegistroHabito {
 
     @Id

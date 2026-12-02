@@ -6,6 +6,7 @@ import com.tcc.produtividade.repositories.DisciplinaRepository;
 import com.tcc.produtividade.repositories.UserRepository;
 import com.tcc.produtividade.security.UserAccess;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -27,7 +28,13 @@ public class DisciplinaService {
                     Disciplina d = new Disciplina();
                     d.setNome(nome);
                     d.setUsuario(usuario);
-                    return disciplinaRepository.save(d);
+                    try {
+                        return disciplinaRepository.save(d);
+                    } catch (DataIntegrityViolationException e) {
+                        return disciplinaRepository.findByNomeAndUsuarioId(nome, usuarioId)
+                                .orElseThrow(() -> new IllegalArgumentException(
+                                        "Você já possui uma disciplina com esse nome."));
+                    }
                 });
     }
 
@@ -52,7 +59,11 @@ public class DisciplinaService {
                 });
 
         disciplina.setNome(nomeNormalizado);
-        return disciplinaRepository.save(disciplina);
+        try {
+            return disciplinaRepository.save(disciplina);
+        } catch (DataIntegrityViolationException e) {
+            throw new IllegalArgumentException("Você já possui uma disciplina com esse nome.");
+        }
     }
 
     public void excluirPorId(Long id, Long authenticatedUserId) {

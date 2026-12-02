@@ -20,17 +20,21 @@ public class HabitoController {
 
     // Rota POST: Cria um hábito. JSON esperado: { "nome": "...", "frequencia": "...", "usuarioId": 5 }
     @PostMapping
-    public ResponseEntity<Habito> salvarHabito(
+    public ResponseEntity<?> salvarHabito(
             @RequestBody Map<String, Object> payload,
             @AuthenticationPrincipal Long authenticatedUserId) {
         String nome = (String) payload.get("nome");
         String frequencia = (String) payload.get("frequencia");
-        if (payload.get("usuarioId") != null) {
-            UserAccess.requireOwner(Long.valueOf(payload.get("usuarioId").toString()), authenticatedUserId);
-        }
+        try {
+            if (payload.get("usuarioId") != null) {
+                UserAccess.requireOwner(Long.valueOf(payload.get("usuarioId").toString()), authenticatedUserId);
+            }
 
-        Habito habitoSalvo = habitoService.criarHabito(nome, frequencia, authenticatedUserId);
-        return ResponseEntity.ok(habitoSalvo);
+            Habito habitoSalvo = habitoService.criarHabito(nome, frequencia, authenticatedUserId);
+            return ResponseEntity.ok(habitoSalvo);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     // Rota GET: Retorna a lista de hábitos de um usuário. Ex: /api/habitos/usuario/5
@@ -44,27 +48,35 @@ public class HabitoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Habito> editar(
+    public ResponseEntity<?> editar(
             @PathVariable Long id,
             @RequestBody Habito dadosAtualizados,
             @AuthenticationPrincipal Long authenticatedUserId) {
-        Habito habitoAtualizado = habitoService.editarHabito(
-                id,
-                dadosAtualizados.getNome(),
-                dadosAtualizados.getFrequencia(),
-                authenticatedUserId);
-        return ResponseEntity.ok(habitoAtualizado);
+        try {
+            Habito habitoAtualizado = habitoService.editarHabito(
+                    id,
+                    dadosAtualizados.getNome(),
+                    dadosAtualizados.getFrequencia(),
+                    authenticatedUserId);
+            return ResponseEntity.ok(habitoAtualizado);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     // Rota PUT: Alterna o status da bolinha do dia. JSON esperado: { "data": "2026-07-30" }
     @PutMapping("/{id}/toggle")
-    public ResponseEntity<Void> alternarDia(
+    public ResponseEntity<?> alternarDia(
             @PathVariable Long id,
             @RequestBody Map<String, String> payload,
             @AuthenticationPrincipal Long authenticatedUserId) {
-        LocalDate data = LocalDate.parse(payload.get("data")); // Converte o texto da data para o tipo LocalDate
-        habitoService.alternarDiaHabito(id, data, authenticatedUserId);
-        return ResponseEntity.ok().build();
+        try {
+            LocalDate data = LocalDate.parse(payload.get("data")); // Converte o texto da data para o tipo LocalDate
+            habitoService.alternarDiaHabito(id, data, authenticatedUserId);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     // Rota DELETE: Remove completamente o hábito e o seu histórico. Ex: DELETE /api/habitos/5

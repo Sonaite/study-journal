@@ -9,7 +9,13 @@ import java.util.List; // 🌟 IMPORTADO
 @Getter
 @Setter
 @Entity
-@Table(name = "disciplinas")
+@Table(
+    name = "disciplinas",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_disciplina_usuario_nome",
+        columnNames = {"usuario_id", "nome"}
+    )
+)
 public class Disciplina {
 
     @Id

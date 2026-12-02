@@ -10,9 +10,20 @@ import com.tcc.produtividade.security.UserAccess;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class RegistroEstudoService {
+
+    private static final Set<String> DIFICULDADES_VALIDAS =
+            Set.of("Fácil", "Normal", "Difícil");
+
+    public static void validarDificuldade(String dificuldade) {
+        if (dificuldade != null && !DIFICULDADES_VALIDAS.contains(dificuldade)) {
+            throw new IllegalArgumentException(
+                    "Dificuldade inválida. Use: Fácil, Normal ou Difícil.");
+        }
+    }
 
     @Autowired
     private RegistroEstudoRepository registroRepository;
@@ -24,6 +35,8 @@ public class RegistroEstudoService {
     private DisciplinaRepository disciplinaRepository;
 
     public RegistroEstudo criarRegistro(RegistroEstudo registro, Long disciplinaId, Long authenticatedUserId) {
+        validarDificuldade(registro.getDificuldade());
+
         User usuario = userRepository.findById(authenticatedUserId)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
         Disciplina disciplina = disciplinaRepository.findById(disciplinaId)

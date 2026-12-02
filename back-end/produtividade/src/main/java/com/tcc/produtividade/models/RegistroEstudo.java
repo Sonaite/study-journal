@@ -29,6 +29,7 @@ public class RegistroEstudo {
     @Column(name = "tempo_estudado", nullable = false)
     private Long tempoEstudado;
 
+    @Column(length = 20)
     private String dificuldade;
 
     @ManyToOne(fetch = FetchType.EAGER)

@@ -36,15 +36,15 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     { path: '/app/metas', name: 'Metas', icon: <FiTarget /> },
     { path: '/app/habitos', name: 'Hábitos', icon: <FiCheckSquare /> },
     { path: '/app/registro', name: 'Registrar Estudo', icon: <FiClock /> },
-    { path: '/app/diario', name: 'Diário', icon: <FiBookOpen /> },
+    { path: '/app/diario', name: 'Anotações', icon: <FiBookOpen /> },
     { path: '/app/calendario', name: 'Calendário', icon: <FiCalendar /> },
     { path: '/app/estatisticas', name: 'Estatísticas', icon: <FiBarChart2 /> },
     { path: '/app/historico', name: 'Histórico', icon: <FiActivity /> },
   ];
 
   return (
-    <div className={`${isOpen ? 'w-64' : 'w-20'} bg-white dark:bg-brand-cardDark border-r border-gray-100 dark:border-gray-800 transition-all duration-300 flex flex-col justify-between relative`}>
-      <div>
+    <div className={`${isOpen ? 'w-64' : 'w-20'} h-full shrink-0 bg-white dark:bg-brand-cardDark border-r border-gray-100 dark:border-gray-800 transition-all duration-300 flex flex-col relative`}>
+      <div className="flex-1 min-h-0 flex flex-col">
         {/* Header da Sidebar */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-gray-100 dark:border-gray-800">
           {isOpen && (
@@ -59,7 +59,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
         </div>
 
         {/* Links de Navegação */}
-        <nav className="p-3 space-y-1">
+        <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-1">
           {menuItens.map((item, idx) => (
             <NavLink
               key={idx}
@@ -79,7 +79,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
       </div>
 
       {/* ================= RODAPÉ: MENU FLUTUANTE DE PERFIL ================= */}
-      <div className="p-3 border-t border-gray-100 dark:border-gray-800 relative">
+      <div className="shrink-0 p-3 border-t border-gray-100 dark:border-gray-800 relative">
         
         {menuAberto && (
           <div className="fixed inset-0 z-40" onClick={() => setMenuAberto(false)}></div>

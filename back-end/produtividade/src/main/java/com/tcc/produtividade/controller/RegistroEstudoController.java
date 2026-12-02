@@ -20,7 +20,7 @@ public class RegistroEstudoController {
     private RegistroEstudoService registroService;
 
     @PostMapping
-    public ResponseEntity<RegistroEstudo> salvarRegistro(
+    public ResponseEntity<?> salvarRegistro(
             @RequestBody Map<String, Object> payload,
             @AuthenticationPrincipal Long authenticatedUserId) {
         
@@ -36,7 +36,13 @@ public class RegistroEstudoController {
         registro.setTempoEstudado(Long.parseLong(payload.get("tempoEstudado").toString()));
         
         if (payload.get("dificuldade") != null) {
-            registro.setDificuldade(payload.get("dificuldade").toString());
+            String dificuldade = payload.get("dificuldade").toString();
+            try {
+                RegistroEstudoService.validarDificuldade(dificuldade);
+                registro.setDificuldade(dificuldade);
+            } catch (IllegalArgumentException e) {
+                return ResponseEntity.badRequest().body(e.getMessage());
+            }
         }
 
         RegistroEstudo salvo = registroService.criarRegistro(registro, disciplinaId, authenticatedUserId);
