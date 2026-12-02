@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { estudoService } from '../services/estudoService';
 import { habitoService } from '../services/habitoService';
-import { FiChevronLeft, FiChevronRight, FiCheck, FiBookOpen } from 'react-icons/fi';
+import { FiChevronLeft, FiChevronRight, FiCheck } from 'react-icons/fi';
 
 export default function Calendario() {
   const { user } = useApp();

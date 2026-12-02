@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { metaService } from '../services/metaService';
-import { FiPlus, FiTrash2, FiEdit, FiCalendar, FiCheckCircle, FiClock, FiInfo } from 'react-icons/fi';
+import { FiPlus, FiTrash2, FiEdit, FiCalendar, FiCheckCircle, FiClock } from 'react-icons/fi';
 import ProgressBar from '../components/ProgressBar'; 
+import ModalConfirm from '../components/ModalConfirm';
+import ToastFeedback from '../components/ToastFeedback';
 
 export default function Metas() {
   const { user } = useApp();
@@ -10,9 +12,8 @@ export default function Metas() {
   const [carregando, setCarregando] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState(null);
-  
-  // 🌟 NOVO: Sistema de Toast Flutuante igual ao Diário de Aprendizagem
-  const [toast, setToast] = useState({ show: false, texto: '', tipo: 'success' });
+  const [toast, setToast] = useState({ show: false, texto: '', tipo: 'sucesso' });
+  const [metaParaExcluir, setMetaParaExcluir] = useState(null);
   
   const [formData, setFormData] = useState({
     nome: '',
@@ -76,7 +77,6 @@ export default function Metas() {
         };
         
         await metaService.editar(editId, dadosAtualizados);
-        mostrarFeedback('Meta atualizada com sucesso! 🚀', 'success');
       } else {
         await metaService.criar({
           nome: formData.nome,
@@ -87,7 +87,6 @@ export default function Metas() {
           usuarioId: user.id
         });
 
-        mostrarFeedback('Meta criada com sucesso! 🎉', 'success');
       }
 
       await carregarMetas();
@@ -106,8 +105,11 @@ export default function Metas() {
 
   // 🌟 Função unificada para o feedback flutuante
   const mostrarFeedback = (texto, tipo = 'success') => {
-    setToast({ show: true, texto, tipo });
-    setTimeout(() => setToast({ show: false, texto: '', tipo: 'success' }), 3000);
+    setToast({
+      show: true,
+      texto,
+      tipo: tipo === 'danger' ? 'erro' : 'sucesso'
+    });
   };
 
   const formatarDataSegura = (data) => {
@@ -162,13 +164,10 @@ export default function Metas() {
   };
 
   const handleExcluirMeta = async (metaId) => {
-    if (!window.confirm("Excluir meta permanentemente?")) return;
-
     try {
       await metaService.excluir(metaId);
       setMetas(prevMetas => prevMetas.filter(m => m.id !== metaId));
-      mostrarFeedback('Meta excluída! 🗑️', 'danger');
-    } catch (error) {
+    } catch {
       mostrarFeedback("Erro ao deletar meta.", "danger");
     }
   };
@@ -180,20 +179,20 @@ export default function Metas() {
   return (
     <div className="p-6 space-y-6 fade-in relative">
       
-      {/* 🌟 TOAST NOTIFICATION (FLUTUANTE NO TOPO DIREITO - IDÊNTICO AO DIÁRIO) */}
-      {toast.show && (
-        <div className="fixed top-6 right-6 z-[100] animate-in slide-in-from-right-8 fade-in duration-300">
-          <div className={`
-            backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold tracking-wide border
-            ${toast.tipo === 'success' 
-              ? 'bg-emerald-500/15 border-emerald-500/20 text-emerald-700 dark:text-emerald-400' 
-              : 'bg-rose-500/15 border-rose-500/20 text-rose-700 dark:text-rose-400'}
-          `}>
-            {toast.tipo === 'success' ? <FiCheckCircle size={18} /> : <FiInfo size={18} />}
-            {toast.texto}
-          </div>
-        </div>
-      )}
+      <ToastFeedback
+        tipo={toast.tipo}
+        mensagem={toast.texto}
+        visivel={toast.show}
+        onClose={() => setToast({ show: false, texto: '', tipo: 'sucesso' })}
+      />
+
+      <ModalConfirm
+        isOpen={metaParaExcluir !== null}
+        onClose={() => setMetaParaExcluir(null)}
+        onConfirm={() => handleExcluirMeta(metaParaExcluir)}
+        titulo="Excluir meta"
+        mensagem="Esta meta será removida permanentemente."
+      />
 
       <div className="flex justify-between items-center">
         <div>
@@ -281,7 +280,7 @@ export default function Metas() {
                 </button>
                 <button 
                   type="button"
-                  onClick={() => handleExcluirMeta(meta.id)} 
+                  onClick={() => setMetaParaExcluir(meta.id)}
                   className="p-2 text-feedback-danger hover:bg-red-50 dark:hover:bg-red-950 rounded-xl transition-colors"
                 >
                   <FiTrash2 size={16} />

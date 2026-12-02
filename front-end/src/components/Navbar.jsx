@@ -1,4 +1,3 @@
-import React from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { useLocation } from 'react-router-dom';
 import { FiSun, FiMoon, FiSearch } from 'react-icons/fi';

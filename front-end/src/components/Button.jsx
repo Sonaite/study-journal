@@ -1,4 +1,4 @@
-import React from 'react';
+
 
 export default function Button({ children, variant = 'primary', className = '', ...props }) {
   const baseStyle = "px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50 disabled:pointer-events-none";

@@ -1,8 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { estudoService } from '../services/estudoService';
 import { disciplinaService } from '../services/disciplinaService';
-import { FiPlay, FiPause, FiSquare, FiCheck, FiX, FiSettings, FiPlus, FiTrash2, FiCalendar, FiAlertTriangle, FiCheckCircle, FiInfo, FiEdit } from 'react-icons/fi';
+import { FiPlay, FiPause, FiSquare, FiCheck, FiX, FiSettings, FiPlus, FiTrash2, FiCalendar, FiEdit } from 'react-icons/fi';
+import ModalConfirm from '../components/ModalConfirm';
+import ToastFeedback from '../components/ToastFeedback';
 
 export default function RegistroEstudo() {
   const { user } = useApp();
@@ -66,8 +68,11 @@ export default function RegistroEstudo() {
 
   // 🌟 Função para disparar a notificação flutuante
   const mostrarFeedback = (texto, tipo = 'success') => {
-    setToast({ show: true, texto, tipo });
-    setTimeout(() => setToast({ show: false, texto: '', tipo: 'success' }), 3000);
+    setToast({
+      show: true,
+      texto,
+      tipo: tipo === 'danger' ? 'erro' : 'sucesso'
+    });
   };
 
   // LÓGICA DO CRONÔMETRO
@@ -147,8 +152,7 @@ export default function RegistroEstudo() {
       setDisciplinaIdSelecionada(criada.id);
       setIsAdicionando(false);
       setNovaMateria('');
-      mostrarFeedback("Nova disciplina criada!", "success");
-    } catch (error) {
+    } catch {
       mostrarFeedback("Erro ao salvar disciplina.", "danger");
     }
   };
@@ -181,7 +185,6 @@ export default function RegistroEstudo() {
         disciplina.id === atualizada.id ? atualizada : disciplina
       ));
       setModalEdicaoDisciplina({ show: false, obj: null, nome: '' });
-      mostrarFeedback("Disciplina atualizada com sucesso!", "success");
     } catch (error) {
       mostrarFeedback("Erro ao atualizar disciplina: " + error.message, "danger");
     }
@@ -204,7 +207,6 @@ export default function RegistroEstudo() {
       }
       
       setModalExclusao({ show: false, obj: null });
-      mostrarFeedback("Disciplina apagada com sucesso!", "success");
       
       // Se era a última matéria, fecha a lista
       if (novaLista.length === 0) setMostrarTodas(false);
@@ -241,8 +243,6 @@ export default function RegistroEstudo() {
         usuarioId: user.id
       });
       
-      mostrarFeedback(`Sessão salva com sucesso!`, "success"); // 🌟 SUAVIZADO
-      
       setIsAtivo(false); 
       setSegundos(0); 
       setMetaSegundos(0);
@@ -250,7 +250,7 @@ export default function RegistroEstudo() {
       setAlarmeTocou(false);
       setIsFinalizando(false);
       setDificuldade('Normal');
-    } catch (error) {
+    } catch {
       mostrarFeedback("Erro ao salvar sessão.", "danger");
     }
   };
@@ -271,11 +271,10 @@ export default function RegistroEstudo() {
         usuarioId: user.id
       });
       
-      mostrarFeedback("Registro manual adicionado!", "success"); // 🌟 SUAVIZADO
-      
+      mostrarFeedback("Registro manual adicionado!", "success");
       setModalManual(false);
       setManualDisciplinaId(''); setManualHoras(0); setManualMinutos(0); setManualDificuldade('Normal');
-    } catch (error) {
+    } catch {
       mostrarFeedback("Erro ao salvar.", "danger");
     }
   };
@@ -288,51 +287,21 @@ export default function RegistroEstudo() {
     <div className="p-6 space-y-8 fade-in relative">
       
       {/* 🌟 TOAST FLUTUANTE DE FEEDBACK */}
-      {toast.show && (
-        <div className="fixed top-6 right-6 z-[100] animate-in slide-in-from-right-8 fade-in duration-300">
-          <div className={`
-            backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold tracking-wide border
-            ${toast.tipo === 'success' 
-              ? 'bg-emerald-500/15 border-emerald-500/20 text-emerald-700 dark:text-emerald-400' 
-              : 'bg-rose-500/15 border-rose-500/20 text-rose-700 dark:text-rose-400'}
-          `}>
-            {toast.tipo === 'success' ? <FiCheckCircle size={18} /> : <FiInfo size={18} />}
-            {toast.texto}
-          </div>
-        </div>
-      )}
+      <ToastFeedback
+        tipo={toast.tipo}
+        mensagem={toast.texto}
+        visivel={toast.show}
+        onClose={() => setToast({ show: false, texto: '', tipo: 'sucesso' })}
+      />
 
-      {/* 🌟 MODAL CUSTOMIZADO DE EXCLUSÃO DE DISCIPLINA */}
-      {modalExclusao.show && (
-        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-[120] animate-in fade-in">
-          <div className="bg-white dark:bg-brand-cardDark p-6 rounded-3xl shadow-2xl w-full max-w-sm border border-red-100 dark:border-red-900/30 animate-in zoom-in-95 flex flex-col items-center text-center">
-            <div className="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/50 flex items-center justify-center text-red-500 mb-4">
-              <FiAlertTriangle size={24} />
-            </div>
-            <h3 className="text-xl font-bold mb-2">Excluir "{modalExclusao.obj?.nome}"?</h3>
-            <p className="text-red-500 dark:text-red-400 text-sm font-bold mb-1">
-              Ação irreversível!
-            </p>
-            <p className="text-gray-500 dark:text-gray-400 text-xs mb-6 px-2">
-              Se você apagar esta disciplina, <b className="text-gray-700 dark:text-gray-200">todo o histórico, estatísticas e calendário</b> vinculados a ela serão apagados permanentemente.
-            </p>
-            <div className="flex gap-3 w-full">
-              <button 
-                onClick={() => setModalExclusao({ show: false, obj: null })}
-                className="flex-1 py-2.5 rounded-xl text-gray-600 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              >
-                Cancelar
-              </button>
-              <button 
-                onClick={confirmarExclusaoMateria}
-                className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-medium transition-colors shadow-lg shadow-red-500/30"
-              >
-                Apagar Tudo
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ModalConfirm
+        isOpen={modalExclusao.show}
+        onClose={() => setModalExclusao({ show: false, obj: null })}
+        onConfirm={confirmarExclusaoMateria}
+        titulo={`Excluir "${modalExclusao.obj?.nome || 'disciplina'}"?`}
+        mensagem="A exclusão desta disciplina remove permanentemente seus registros de estudo associados."
+        zIndexClass="z-[120]"
+      />
 
       <audio 
         ref={audioRef} 

@@ -1,5 +1,3 @@
-import React from 'react';
-
 export default function ProgressBar({ titulo, progresso }) {
   // Garante que o progresso fique estritamente entre 0 e 100
   const percentual = Math.min(100, Math.max(0, progresso));

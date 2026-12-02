@@ -1,5 +1,3 @@
-import React from 'react';
-
 export default function Input({ label, error, className = '', ...props }) {
   return (
     <div className="w-full space-y-1">

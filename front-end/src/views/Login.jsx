@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { authService } from '../services/authService'; // 🌟 Importação corrigida
@@ -51,8 +51,8 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.18),_transparent_35%),linear-gradient(135deg,_#f8fbff_0%,_#f5f7ff_100%)] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-6xl overflow-hidden rounded-[2rem] border border-gray-200 bg-white shadow-[0_20px_60px_-20px_rgba(15,23,42,0.25)]">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.18),_transparent_35%),linear-gradient(135deg,_#f8fbff_0%,_#f5f7ff_100%)] dark:bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.12),_transparent_35%),linear-gradient(135deg,_#111827_0%,_#1f2937_100%)] flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-6xl overflow-hidden rounded-[2rem] border border-gray-200 dark:border-gray-800 bg-white dark:bg-brand-cardDark shadow-[0_20px_60px_-20px_rgba(15,23,42,0.25)]">
         <div className="flex flex-col lg:flex-row">
           
           {/* Lado Esquerdo - Limpo e direto com apenas a frase escolhida */}
@@ -74,37 +74,37 @@ export default function Login() {
           <div className="w-full lg:w-1/2 p-8 sm:p-12 flex flex-col justify-center">
             <div className="mb-8 text-center lg:text-left">
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-brand-blue">Acesso ao sistema</p>
-              <h2 className="mt-2 text-3xl font-black text-brand-blue">Bem-vindo de volta</h2>
-              <p className="mt-2 text-sm text-slate-500">Entre para continuar seu plano de estudos e hábitos.</p>
+              <h2 className="mt-2 text-3xl font-black text-brand-blue dark:text-white">Bem-vindo de volta</h2>
+              <p className="mt-2 text-sm text-slate-500 dark:text-gray-400">Entre para continuar seu plano de estudos e hábitos.</p>
             </div>
 
             {erro && (
-              <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-600">
+              <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-600 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
                 {erro}
               </div>
             )}
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">E-mail</label>
+                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-gray-400">E-mail</label>
                 <input
                   type="email"
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-700 outline-none transition focus:border-brand-blue focus:bg-white focus:ring-4 focus:ring-brand-blue/10"
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-700 outline-none transition focus:border-brand-blue focus:bg-white focus:ring-4 focus:ring-brand-blue/10 dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-100 dark:focus:bg-gray-800"
                   placeholder="seu@email.com"
                 />
               </div>
 
               <div className="relative">
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Senha</label>
+                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-gray-400">Senha</label>
                 <input
                   type={verSenha ? 'text' : 'password'}
                   required
                   value={form.senha}
                   onChange={(e) => setForm({ ...form, senha: e.target.value })}
-                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 pr-20 text-sm text-slate-700 outline-none transition focus:border-brand-blue focus:bg-white focus:ring-4 focus:ring-brand-blue/10"
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5 pr-20 text-sm text-slate-700 outline-none transition focus:border-brand-blue focus:bg-white focus:ring-4 focus:ring-brand-blue/10 dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-100 dark:focus:bg-gray-800"
                   placeholder="••••••••"
                 />
                 <button 
@@ -124,7 +124,7 @@ export default function Login() {
               </button>
             </form>
 
-            <div className="mt-8 text-center text-sm text-slate-500">
+            <div className="mt-8 text-center text-sm text-slate-500 dark:text-gray-400">
               Ainda não tem conta?{' '}
               <Link to="/cadastro" className="font-bold text-brand-blue hover:underline">
                 Criar conta

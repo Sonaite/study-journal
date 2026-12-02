@@ -1,13 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
 import { authService } from '../services/authService';
 import { FiArrowLeft, FiCheckCircle } from 'react-icons/fi'; // 🌟 Importamos os ícones
 
 export default function Cadastro() {
   const navigate = useNavigate();
-  const { setUser } = useApp();
-  
   const [form, setForm] = useState({ 
     nome: '', 
     email: '', 

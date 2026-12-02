@@ -1,11 +1,12 @@
 // src/views/Historico.jsx (ou src/pages/Historico.jsx)
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { estudoService } from '../services/estudoService';
 import { 
-  FiClock, FiSearch, FiTrash2, FiAlertTriangle, 
-  FiCheckCircle, FiInfo, FiLoader 
+  FiClock, FiSearch, FiTrash2, FiLoader
 } from 'react-icons/fi';
+import ModalConfirm from '../components/ModalConfirm';
+import ToastFeedback from '../components/ToastFeedback';
 
 export default function Historico() {
   const { user } = useApp();
@@ -50,8 +51,11 @@ export default function Historico() {
 
   // Dispara notificações flutuantes (Toast)
   const mostrarFeedback = (texto, tipo = 'success') => {
-    setToast({ show: true, texto, tipo });
-    setTimeout(() => setToast({ show: false, texto: '', tipo: 'success' }), 3000);
+    setToast({
+      show: true,
+      texto,
+      tipo: tipo === 'danger' ? 'erro' : 'sucesso'
+    });
   };
 
   // Abre modal de confirmação de exclusão
@@ -65,7 +69,6 @@ export default function Historico() {
       await estudoService.excluir(modalExclusao.id);
       setHistorico(prev => prev.filter(item => item.id !== modalExclusao.id));
       setModalExclusao({ show: false, id: null });
-      mostrarFeedback("Registro de estudo excluído!", "danger");
     } catch (error) {
       console.error("Erro ao excluir registro:", error);
       mostrarFeedback("Erro ao excluir registro de estudo.", "danger");
@@ -104,49 +107,20 @@ export default function Historico() {
   return (
     <div className="p-6 space-y-6 fade-in relative">
 
-      {/* TOAST FLUTUANTE DE FEEDBACK */}
-      {toast.show && (
-        <div className="fixed top-6 right-6 z-[100] animate-in slide-in-from-right-8 fade-in duration-300">
-          <div className={`
-            backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold tracking-wide border
-            ${toast.tipo === 'success' 
-              ? 'bg-emerald-500/15 border-emerald-500/20 text-emerald-700 dark:text-emerald-400' 
-              : 'bg-rose-500/15 border-rose-500/20 text-rose-700 dark:text-rose-400'}
-          `}>
-            {toast.tipo === 'success' ? <FiCheckCircle size={18} /> : <FiInfo size={18} />}
-            {toast.texto}
-          </div>
-        </div>
-      )}
+      <ToastFeedback
+        tipo={toast.tipo}
+        mensagem={toast.texto}
+        visivel={toast.show}
+        onClose={() => setToast({ show: false, texto: '', tipo: 'sucesso' })}
+      />
 
-      {/* MODAL CUSTOMIZADO DE EXCLUSÃO */}
-      {modalExclusao.show && (
-        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-[110] animate-in fade-in">
-          <div className="bg-white dark:bg-brand-cardDark p-6 rounded-3xl shadow-2xl w-full max-w-sm border border-red-100 dark:border-red-900/30 animate-in zoom-in-95 flex flex-col items-center text-center">
-            <div className="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/50 flex items-center justify-center text-red-500 mb-4">
-              <FiAlertTriangle size={24} />
-            </div>
-            <h3 className="text-xl font-bold mb-2">Excluir registro?</h3>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
-              Esta sessão de estudo será removida do seu histórico permanentemente.
-            </p>
-            <div className="flex gap-3 w-full">
-              <button 
-                onClick={() => setModalExclusao({ show: false, id: null })}
-                className="flex-1 py-2.5 rounded-xl text-gray-600 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              >
-                Cancelar
-              </button>
-              <button 
-                onClick={confirmarExclusao}
-                className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-medium transition-colors shadow-lg shadow-red-500/30"
-              >
-                Sim, excluir
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ModalConfirm
+        isOpen={modalExclusao.show}
+        onClose={() => setModalExclusao({ show: false, id: null })}
+        onConfirm={confirmarExclusao}
+        titulo="Excluir registro"
+        mensagem="Esta sessão de estudo será removida do seu histórico permanentemente."
+      />
 
       {/* Cabeçalho */}
       <div>

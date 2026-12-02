@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { FiCheckCircle, FiInfo, FiAward } from 'react-icons/fi';
 
 export default function ToastFeedback({ tipo = 'sucesso', mensagem, visivel, onClose }) {

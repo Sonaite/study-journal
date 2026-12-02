@@ -1,5 +1,4 @@
 // src/components/EditorGoogleDocs.jsx
-import React from 'react';
 import { 
   FiBold, FiItalic, FiUnderline, FiAlignLeft, 
   FiAlignCenter, FiAlignRight, FiList 

@@ -1,14 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { anotacaoService } from '../services/anotacaoService';
 import Card from '../components/Card';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import { 
-  FiPlus, FiSearch, FiEdit2, FiTrash2, FiBookmark, 
-  FiCheckCircle, FiInfo, FiAlertTriangle 
+  FiPlus, FiSearch, FiEdit2, FiTrash2, FiBookmark
 } from 'react-icons/fi';
 import EditorGoogleDocs from '../components/Editor';
+import ModalConfirm from '../components/ModalConfirm';
+import ToastFeedback from '../components/ToastFeedback';
 
 export default function DiarioAprendizagem() {
   const { user } = useApp(); 
@@ -49,8 +50,11 @@ export default function DiarioAprendizagem() {
 
   // Função unificada para mostrar feedbacks bonitos
   const mostrarFeedback = (texto, tipo = 'success') => {
-    setToast({ show: true, texto, tipo });
-    setTimeout(() => setToast({ show: false, texto: '', tipo: 'success' }), 3000);
+    setToast({
+      show: true,
+      texto,
+      tipo: tipo === 'danger' ? 'erro' : 'sucesso'
+    });
   };
 
   const handleSalvar = async (e) => {
@@ -70,10 +74,8 @@ export default function DiarioAprendizagem() {
     try {
       if (editId) {
         await anotacaoService.editar(editId, dadosParaSalvar);
-        mostrarFeedback('Anotação atualizada com sucesso! ✨', 'success');
       } else {
         await anotacaoService.criar(user.id, dadosParaSalvar);
-        mostrarFeedback('Nova anotação salva! 🎉', 'success');
       }
 
       // Fecha o modal, limpa os campos e recarrega a lista
@@ -83,12 +85,12 @@ export default function DiarioAprendizagem() {
       setEditId(null);
       await carregarAnotacoes();
       
-    } catch (error) {
+    } catch {
       mostrarFeedback("Erro ao salvar anotação.", 'danger');
     }
   };
 
-  // 1. Abre o nosso modal bonito de confirmação (substitui o window.confirm)
+  // Abre o modal de confirmação de exclusão.
   const solicitarExclusao = (id) => {
     setModalExclusao({ show: true, id });
   };
@@ -99,8 +101,7 @@ export default function DiarioAprendizagem() {
       await anotacaoService.excluir(modalExclusao.id);
       setAnotacoes(prev => prev.filter(a => a.id !== modalExclusao.id));
       setModalExclusao({ show: false, id: null });
-      mostrarFeedback('Anotação excluída permanentemente.', 'danger');
-    } catch (error) {
+    } catch {
       mostrarFeedback("Erro ao excluir anotação.", 'danger');
       setModalExclusao({ show: false, id: null });
     }
@@ -126,7 +127,7 @@ const handleToggleFixar = async (id) => {
       
       // Envia a requisição PATCH para o back-end
       await anotacaoService.toggleFixar(id);
-    } catch (error) {
+    } catch {
       mostrarFeedback("Erro ao fixar anotação.", 'danger');
       await carregarAnotacoes(); // Restaura o estado original do banco se der erro
     }
@@ -148,49 +149,20 @@ const handleToggleFixar = async (id) => {
   return (
     <div className="p-6 space-y-6 fade-in relative">
       
-      {/* 🌟 TOAST NOTIFICATION (FLUTUANTE NO TOPO DIREITO) */}
-      {toast.show && (
-        <div className="fixed top-6 right-6 z-[100] animate-in slide-in-from-right-8 fade-in duration-300">
-          <div className={`
-            backdrop-blur-md px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold tracking-wide border
-            ${toast.tipo === 'success' 
-              ? 'bg-emerald-500/15 border-emerald-500/20 text-emerald-700 dark:text-emerald-400' 
-              : 'bg-rose-500/15 border-rose-500/20 text-rose-700 dark:text-rose-400'}
-          `}>
-            {toast.tipo === 'success' ? <FiCheckCircle size={18} /> : <FiInfo size={18} />}
-            {toast.texto}
-          </div>
-        </div>
-      )}
+      <ToastFeedback
+        tipo={toast.tipo}
+        mensagem={toast.texto}
+        visivel={toast.show}
+        onClose={() => setToast({ show: false, texto: '', tipo: 'sucesso' })}
+      />
 
-      {/* 🌟 MODAL CUSTOMIZADO DE EXCLUSÃO (SUBSTITUI O ALERT DO JS) */}
-      {modalExclusao.show && (
-        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-[110] animate-in fade-in">
-          <div className="bg-white dark:bg-brand-cardDark p-6 rounded-3xl shadow-2xl w-full max-w-sm border border-red-100 dark:border-red-900/30 animate-in zoom-in-95 flex flex-col items-center text-center">
-            <div className="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/50 flex items-center justify-center text-red-500 mb-4">
-              <FiAlertTriangle size={24} />
-            </div>
-            <h3 className="text-xl font-bold mb-2">Excluir anotação?</h3>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
-              Esta ação não pode ser desfeita. A anotação será apagada permanentemente.
-            </p>
-            <div className="flex gap-3 w-full">
-              <button 
-                onClick={() => setModalExclusao({ show: false, id: null })}
-                className="flex-1 py-2.5 rounded-xl text-gray-600 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              >
-                Cancelar
-              </button>
-              <button 
-                onClick={confirmarExclusao}
-                className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-medium transition-colors shadow-lg shadow-red-500/30"
-              >
-                Sim, excluir
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ModalConfirm
+        isOpen={modalExclusao.show}
+        onClose={() => setModalExclusao({ show: false, id: null })}
+        onConfirm={confirmarExclusao}
+        titulo="Excluir anotação"
+        mensagem="Esta ação não pode ser desfeita. A anotação será apagada permanentemente."
+      />
 
       <div className="flex justify-between items-center">
         <div>

@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext'; 
 import { habitoService } from '../services/habitoService';
 import { FiPlus, FiTrash2, FiCheck, FiEdit } from 'react-icons/fi';
+import ModalConfirm from '../components/ModalConfirm';
+import ToastFeedback from '../components/ToastFeedback';
 
 export default function Habitos() {
   const { user } = useApp(); 
@@ -11,10 +13,10 @@ export default function Habitos() {
   const [habitoEditando, setHabitoEditando] = useState(null);
   const [formEdicao, setFormEdicao] = useState({ nome: '', frequencia: '' });
   const [feedback, setFeedback] = useState(null);
+  const [habitoParaExcluir, setHabitoParaExcluir] = useState(null);
 
   const mostrarFeedback = (texto, tipo = 'success') => {
-    setFeedback({ texto, tipo });
-    setTimeout(() => setFeedback(null), 3000);
+    setFeedback({ texto, tipo: tipo === 'danger' ? 'erro' : 'sucesso' });
   };
 
   // 🗓️ GERAÇÃO DINÂMICA DA JANELA DESLIZANTE (Últimos 7 dias a partir de hoje)
@@ -66,7 +68,7 @@ export default function Habitos() {
     // Validação para evitar duplicatas com o mesmo nome
     const jaExiste = habitos.some(h => h.nome.toLowerCase() === novoHabitoNome.trim().toLowerCase());
     if (jaExiste) {
-      alert("Você já tem um hábito com esse nome! Continue usando o que já está na lista.");
+      mostrarFeedback("Você já tem um hábito com esse nome! Continue usando o que já está na lista.", 'danger');
       return;
     }
 
@@ -83,7 +85,7 @@ export default function Habitos() {
       setHabitos([...habitos, habitoSalvo]);
       setNovoHabitoNome('');
     } catch (error) {
-      alert("Erro ao criar hábito: " + error.message);
+      mostrarFeedback("Erro ao criar hábito: " + error.message, 'danger');
     }
   };
 
@@ -112,19 +114,17 @@ export default function Habitos() {
           return hab;
         })
       );
-    } catch (error) {
-      alert("Erro ao atualizar o dia do hábito.");
+    } catch {
+      mostrarFeedback("Erro ao atualizar o dia do hábito.", 'danger');
     }
   };
 
   const handleExcluirHabito = async (habitoId) => {
-    if (!window.confirm("Deseja realmente excluir este hábito e todo o histórico dele?")) return;
-
     try {
       await habitoService.excluir(habitoId);
       setHabitos(habitos.filter(h => h.id !== habitoId));
-    } catch (error) {
-      alert("Erro ao excluir o hábito.");
+    } catch {
+      mostrarFeedback("Erro ao excluir o hábito.", 'danger');
     }
   };
 
@@ -161,7 +161,6 @@ export default function Habitos() {
         habito.id === habitoEditando.id ? { ...habito, nome, frequencia } : habito
       ));
       setHabitoEditando(null);
-      mostrarFeedback('Hábito atualizado com sucesso!', 'success');
     } catch (error) {
       mostrarFeedback(`Erro ao atualizar hábito: ${error.message}`, 'danger');
     }
@@ -173,26 +172,20 @@ export default function Habitos() {
 
   return (
     <div className="p-6 space-y-6 fade-in">
-      {feedback && (
-        <div
-          role="status"
-          className={`fixed top-6 right-6 z-[100] rounded-xl px-5 py-3 text-sm font-semibold shadow-lg ${
-            feedback.tipo === 'success'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-              : 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
-          }`}
-        >
-          {feedback.texto}
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            className="ml-3 opacity-70 hover:opacity-100"
-            aria-label="Fechar mensagem"
-          >
-            ×
-          </button>
-        </div>
-      )}
+      <ToastFeedback
+        tipo={feedback?.tipo || 'sucesso'}
+        mensagem={feedback?.texto || ''}
+        visivel={Boolean(feedback)}
+        onClose={() => setFeedback(null)}
+      />
+
+      <ModalConfirm
+        isOpen={habitoParaExcluir !== null}
+        onClose={() => setHabitoParaExcluir(null)}
+        onConfirm={() => handleExcluirHabito(habitoParaExcluir)}
+        titulo="Excluir hábito"
+        mensagem="Deseja realmente excluir este hábito e todo o histórico dele?"
+      />
 
       <div>
         <h1 className="text-2xl font-bold">Rastreador de Hábitos</h1>
@@ -265,7 +258,7 @@ export default function Habitos() {
                     </button>
                     <button 
                       type="button"
-                      onClick={() => handleExcluirHabito(hab.id)} 
+                      onClick={() => setHabitoParaExcluir(hab.id)}
                       className="text-gray-400 hover:text-feedback-danger p-2 transition-colors"
                       aria-label={`Excluir hábito ${hab.nome}`}
                     >
