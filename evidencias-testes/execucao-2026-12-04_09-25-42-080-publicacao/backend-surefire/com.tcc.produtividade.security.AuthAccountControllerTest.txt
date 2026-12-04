@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.tcc.produtividade.security.AuthAccountControllerTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.009 s -- in com.tcc.produtividade.security.AuthAccountControllerTest

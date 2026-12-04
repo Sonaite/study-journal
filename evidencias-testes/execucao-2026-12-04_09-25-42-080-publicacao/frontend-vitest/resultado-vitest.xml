@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="26" failures="0" errors="0" time="5.8867269">
+    <testsuite name="src/context/StudyTimerContext.test.jsx" timestamp="2026-12-04T12:26:07.693Z" hostname="sonayte" tests="3" failures="0" errors="0" skipped="0" time="1.9227507">
+        <testcase classname="src/context/StudyTimerContext.test.jsx" name="StudyTimerContext &gt; keeps elapsed time and session state across screens and stays paused when paused" time="1.5670387">
+        </testcase>
+        <testcase classname="src/context/StudyTimerContext.test.jsx" name="StudyTimerContext &gt; stops at the goal and sounds the alarm while the study screen is unmounted" time="0.2034001">
+        </testcase>
+        <testcase classname="src/context/StudyTimerContext.test.jsx" name="StudyTimerContext &gt; starts a clean timer when the authenticated account changes" time="0.1480172">
+            <system-out>
+Áudio silencioso falhou TypeError: Cannot read properties of null (reading &apos;pause&apos;)
+    at REPO_ROOT/front-end/src/context/StudyTimerContext.jsx:40:26
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+            </system-out>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/Calendario.test.jsx" timestamp="2026-12-04T12:26:07.704Z" hostname="sonayte" tests="8" failures="0" errors="0" skipped="0" time="2.5804206">
+        <testcase classname="src/views/Calendario.test.jsx" name="Calendario &gt; shows study sessions and completed habits on their matching days" time="0.8429027">
+        </testcase>
+        <testcase classname="src/views/Calendario.test.jsx" name="Calendario &gt; leaves days without activities empty and styled as inactive" time="0.2212425">
+        </testcase>
+        <testcase classname="src/views/Calendario.test.jsx" name="Calendario &gt; navigates to adjacent months and across the end of the year" time="1.0333958">
+        </testcase>
+        <testcase classname="src/views/Calendario.test.jsx" name="Calendario &gt; navigates from January 31 to February instead of skipping the month" time="0.159699">
+        </testcase>
+        <testcase classname="src/views/Calendario.test.jsx" name="Calendario &gt; continues displaying habits when loading study sessions fails" time="0.0620552">
+        </testcase>
+        <testcase classname="src/views/Calendario.test.jsx" name="Calendario &gt; continues displaying studies when loading habits fails" time="0.0611631">
+        </testcase>
+        <testcase classname="src/views/Calendario.test.jsx" name="Calendario &gt; shows no activities when both data sources fail" time="0.075269">
+        </testcase>
+        <testcase classname="src/views/Calendario.test.jsx" name="Calendario &gt; reloads calendar data after the habits-updated event" time="0.118887">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/Dashboard.test.jsx" timestamp="2026-12-04T12:26:07.711Z" hostname="sonayte" tests="8" failures="0" errors="0" skipped="0" time="1.1507382">
+        <testcase classname="src/views/Dashboard.test.jsx" name="Dashboard &gt; calculates the average study time over distinct study days" time="0.1457359">
+        </testcase>
+        <testcase classname="src/views/Dashboard.test.jsx" name="Dashboard &gt; calculates the percentage and count of completed goals" time="0.1640526">
+        </testcase>
+        <testcase classname="src/views/Dashboard.test.jsx" name="Dashboard &gt; identifies the discipline with the most study time" time="0.0580435">
+        </testcase>
+        <testcase classname="src/views/Dashboard.test.jsx" name="Dashboard &gt; shows active goals with their progress and units" time="0.2057542">
+        </testcase>
+        <testcase classname="src/views/Dashboard.test.jsx" name="Dashboard &gt; shows the completed-all-goals message when every goal is complete" time="0.0381221">
+        </testcase>
+        <testcase classname="src/views/Dashboard.test.jsx" name="Dashboard &gt; shows zero indicators and the empty-goals message when there is no data" time="0.2149391">
+        </testcase>
+        <testcase classname="src/views/Dashboard.test.jsx" name="Dashboard &gt; refreshes indicators when the authenticated user changes" time="0.2529921">
+        </testcase>
+        <testcase classname="src/views/Dashboard.test.jsx" name="Dashboard &gt; resets the indicators and logs an error when loading fails" time="0.0658435">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/Estatisticas.test.jsx" timestamp="2026-12-04T12:26:07.717Z" hostname="sonayte" tests="7" failures="0" errors="0" skipped="0" time="0.2328174">
+        <testcase classname="src/views/Estatisticas.test.jsx" name="Estatisticas &gt; groups sessions by discipline and sums their durations" time="0.073182">
+        </testcase>
+        <testcase classname="src/views/Estatisticas.test.jsx" name="Estatisticas &gt; converts the total duration in seconds to hours for the chart" time="0.0270409">
+        </testcase>
+        <testcase classname="src/views/Estatisticas.test.jsx" name="Estatisticas &gt; passes each discipline duration to the distribution chart" time="0.0176025">
+        </testcase>
+        <testcase classname="src/views/Estatisticas.test.jsx" name="Estatisticas &gt; renders the grouped data in the bar chart" time="0.0285604">
+        </testcase>
+        <testcase classname="src/views/Estatisticas.test.jsx" name="Estatisticas &gt; shows empty-state messages and no charts when there are no study records" time="0.0319486">
+        </testcase>
+        <testcase classname="src/views/Estatisticas.test.jsx" name="Estatisticas &gt; updates both charts when the authenticated user changes" time="0.0271503">
+        </testcase>
+        <testcase classname="src/views/Estatisticas.test.jsx" name="Estatisticas &gt; logs a load error and shows empty-state messages when loading fails" time="0.0234136">
+        </testcase>
+    </testsuite>
+</testsuites>

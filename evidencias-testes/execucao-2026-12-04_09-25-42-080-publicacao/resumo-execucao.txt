@@ -1,0 +1,70 @@
+EVIDENCIAS DE TESTES AUTOMATIZADOS
+Data da execução: 2026-12-04
+Pasta: evidencias-testes\execucao-2026-12-04_09-25-42-080
+
+RESUMO
+Back-end: 118 executados, 118 aprovados, 0 falhas, 0 erros, 0 ignorados.
+Front-end: 26 executados, 26 aprovados, 0 falhas, 0 erros, 0 ignorados.
+Total: 144 executados, 144 aprovados, 0 falhas, 0 erros, 0 ignorados.
+
+QUANTIDADE POR CLASSE E ARQUIVO - BACK-END
+Classe (FQCN) | Arquivo | Testes | Aprovados | Falhas | Erros | Ignorados
+com.tcc.produtividade.persistence.Rnf03PersistenceRestartIntegrationTest | back-end\produtividade\src\test\java\com\tcc\produtividade\persistence\Rnf03PersistenceRestartIntegrationTest.java | 1 | 1 | 0 | 0 | 0
+com.tcc.produtividade.ProdutividadeApplicationTests | back-end\produtividade\src\test\java\com\tcc\produtividade\ProdutividadeApplicationTests.java | 1 | 1 | 0 | 0 | 0
+com.tcc.produtividade.security.AnotacaoControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\AnotacaoControllerTest.java | 7 | 7 | 0 | 0 | 0
+com.tcc.produtividade.security.ApiSessionSecurityTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\ApiSessionSecurityTest.java | 3 | 3 | 0 | 0 | 0
+com.tcc.produtividade.security.AuthAccountControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\AuthAccountControllerTest.java | 4 | 4 | 0 | 0 | 0
+com.tcc.produtividade.security.HabitoDisciplinaControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\HabitoDisciplinaControllerTest.java | 9 | 9 | 0 | 0 | 0
+com.tcc.produtividade.security.MetaControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\MetaControllerTest.java | 6 | 6 | 0 | 0 | 0
+com.tcc.produtividade.security.PasswordBcryptIntegrationTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\PasswordBcryptIntegrationTest.java | 2 | 2 | 0 | 0 | 0
+com.tcc.produtividade.security.RegistroEstudoControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\RegistroEstudoControllerTest.java | 9 | 9 | 0 | 0 | 0
+com.tcc.produtividade.security.Rnf02PrivacyIntegrationTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\Rnf02PrivacyIntegrationTest.java | 8 | 8 | 0 | 0 | 0
+com.tcc.produtividade.security.UserAccessTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\UserAccessTest.java | 3 | 3 | 0 | 0 | 0
+com.tcc.produtividade.security.UserAccountControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\UserAccountControllerTest.java | 4 | 4 | 0 | 0 | 0
+com.tcc.produtividade.services.AnotacaoServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\AnotacaoServiceTest.java | 9 | 9 | 0 | 0 | 0
+com.tcc.produtividade.services.AuthServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\AuthServiceTest.java | 3 | 3 | 0 | 0 | 0
+com.tcc.produtividade.services.DisciplinaServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\DisciplinaServiceTest.java | 10 | 10 | 0 | 0 | 0
+com.tcc.produtividade.services.HabitoServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\HabitoServiceTest.java | 14 | 14 | 0 | 0 | 0
+com.tcc.produtividade.services.MetaServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\MetaServiceTest.java | 8 | 8 | 0 | 0 | 0
+com.tcc.produtividade.services.RegistroEstudoServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\RegistroEstudoServiceTest.java | 11 | 11 | 0 | 0 | 0
+com.tcc.produtividade.services.UserServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\UserServiceTest.java | 6 | 6 | 0 | 0 | 0
+
+QUANTIDADE POR CLASSE/DESCRIBE E ARQUIVO - FRONT-END
+Classe/describe | Arquivo | Testes | Aprovados | Falhas | Erros | Ignorados
+StudyTimerContext | front-end\src\context\StudyTimerContext.test.jsx | 3 | 3 | 0 | 0 | 0
+Calendario | front-end\src\views\Calendario.test.jsx | 8 | 8 | 0 | 0 | 0
+Dashboard | front-end\src\views\Dashboard.test.jsx | 8 | 8 | 0 | 0 | 0
+Estatisticas | front-end\src\views\Estatisticas.test.jsx | 7 | 7 | 0 | 0 | 0
+
+QUATRO TESTES NOVOS: CENÁRIOS, RESULTADOS ESPERADOS E OBTIDOS
+
+1. ignoresClientIdAndOwnerWhenCreatingNote
+Arquivo: back-end\produtividade\src\test\java\com\tcc\produtividade\services\AnotacaoServiceTest.java
+Cenário: criação de anotação com id e usuário proprietário enviados no payload diferentes do usuário autenticado (id 7), além de título, conteúdo e marcador de fixação.
+Esperado: ignorar o id fornecido, associar a anotação ao usuário autenticado e preservar os demais campos enviados.
+Obtido: aprovado; o objeto salvo tinha id nulo antes da persistência, proprietário autenticado e campos/payload esperados.
+
+2. StudyTimerContext > keeps elapsed time and session state across screens and stays paused when paused
+Arquivo: front-end\src\context\StudyTimerContext.test.jsx
+Cenário: iniciar cronômetro na disciplina 42, navegar entre telas enquanto avança o tempo e depois pausar e navegar novamente.
+Esperado: manter 4 segundos, estado ativo e disciplina ao navegar; após pausar, manter 4 segundos e estado pausado.
+Obtido: aprovado; tempo, disciplina e estado foram mantidos conforme esperado.
+
+3. StudyTimerContext > stops at the goal and sounds the alarm while the study screen is unmounted
+Arquivo: front-end\src\context\StudyTimerContext.test.jsx
+Cenário: definir meta de 2 segundos, iniciar e sair da tela de estudos antes de atingir a meta.
+Esperado: ao chegar a 2 segundos, parar o cronômetro e ativar o alarme mesmo com a tela desmontada.
+Obtido: aprovado; exibiu 2 segundos, cronômetro inativo e alarme ativo, com reprodução de áudio verificada.
+
+4. StudyTimerContext > starts a clean timer when the authenticated account changes
+Arquivo: front-end\src\context\StudyTimerContext.test.jsx
+Cenário: iniciar cronômetro e selecionar disciplina para um usuário; trocar a conta autenticada.
+Esperado: reiniciar segundos para 0, deixar o cronômetro inativo e limpar a disciplina.
+Obtido: aprovado; os três valores foram redefinidos conforme esperado.
+
+ARQUIVOS DE EVIDÊNCIA
+backend-console.log e backend-surefire\: log da execução e relatórios XML/TXT do Surefire.
+frontend-console.log e frontend-vitest\resultado-vitest.xml: saída e relatório JUnit do Vitest.
+snapshot-anterior-target-surefire\: snapshot histórico mantido na execução anterior de 2026-11-30, copiado como referência.
+
+Observação: a saída do Vitest contém uma mensagem de diagnóstico de áudio durante o teste de troca de conta; o teste passou e o comando terminou com código 0.

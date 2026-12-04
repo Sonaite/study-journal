@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.tcc.produtividade.security.ApiSessionSecurityTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.277 s -- in com.tcc.produtividade.security.ApiSessionSecurityTest
