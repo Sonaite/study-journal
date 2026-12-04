@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import { useStudyTimer } from '../context/StudyTimerContext';
 import { estudoService } from '../services/estudoService';
 import { disciplinaService } from '../services/disciplinaService';
 import { FiPlay, FiPause, FiSquare, FiCheck, FiX, FiSettings, FiPlus, FiTrash2, FiCalendar, FiEdit } from 'react-icons/fi';
@@ -8,29 +9,35 @@ import ToastFeedback from '../components/ToastFeedback';
 
 export default function RegistroEstudo() {
   const { user } = useApp();
-
-  const audioRef = useRef(null);
+  const {
+    disciplinaIdSelecionada,
+    setDisciplinaIdSelecionada,
+    isAtivo,
+    setIsAtivo,
+    segundos,
+    setSegundos,
+    metaSegundos,
+    setMetaSegundos,
+    metaInputMinutos,
+    setMetaInputMinutos,
+    alarmeTocou,
+    setAlarmeTocou,
+    isFinalizando,
+    setIsFinalizando,
+    dificuldade,
+    setDificuldade,
+    iniciarCronometro,
+    resetarSessao
+  } = useStudyTimer();
 
   // Estados principais
   const [materiasObjeto, setMateriasObjeto] = useState([]); 
-  const [disciplinaIdSelecionada, setDisciplinaIdSelecionada] = useState('');
-  
-  // Estados do Cronômetro
-  const [isAtivo, setIsAtivo] = useState(false);
-  const [segundos, setSegundos] = useState(0);
-  
-  // Estados da Meta
-  const [metaSegundos, setMetaSegundos] = useState(0);
-  const [metaInputMinutos, setMetaInputMinutos] = useState(''); 
-  const [alarmeTocou, setAlarmeTocou] = useState(false);
-  const [isFinalizando, setIsFinalizando] = useState(false);
 
   // 🌟 NOVOS ESTADOS PARA FEEDBACK VISUAL (Toast e Modal de Exclusão)
   const [toast, setToast] = useState({ show: false, texto: '', tipo: 'success' });
   const [modalExclusao, setModalExclusao] = useState({ show: false, obj: null });
   const [modalEdicaoDisciplina, setModalEdicaoDisciplina] = useState({ show: false, obj: null, nome: '' });
 
-  const [dificuldade, setDificuldade] = useState('Normal');
   const [isAdicionando, setIsAdicionando] = useState(false);
   const [novaMateria, setNovaMateria] = useState('');
   const [mostrarTodas, setMostrarTodas] = useState(false);
@@ -75,47 +82,12 @@ export default function RegistroEstudo() {
     });
   };
 
-  // LÓGICA DO CRONÔMETRO
-  useEffect(() => {
-    let intervalo = null;
-    if (isAtivo) {
-      intervalo = setInterval(() => {
-        setSegundos(seg => seg + 1);
-      }, 1000);
-    } else {
-      clearInterval(intervalo);
-    }
-    return () => clearInterval(intervalo);
-  }, [isAtivo]);
-
-  // LÓGICA DA META
-  useEffect(() => {
-    if (isAtivo && metaSegundos > 0 && segundos >= metaSegundos) {
-      setIsAtivo(false); 
-      setAlarmeTocou(true); 
-      tocarAlarme(); 
-    }
-  }, [segundos, metaSegundos, isAtivo]);
-
-  const tocarAlarme = () => {
-    if (audioRef.current) {
-      audioRef.current.currentTime = 0; 
-      audioRef.current.play().catch(e => console.log("Áudio bloqueado", e));
-    }
-  };
-
   const handleIniciarCronometro = () => {
     if (!disciplinaIdSelecionada) {
       mostrarFeedback("Cadastre e selecione uma matéria antes!", "danger");
       return;
     }
-    if (audioRef.current) {
-      audioRef.current.play().then(() => {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-      }).catch(e => console.log("Áudio silencioso falhou", e));
-    }
-    setIsAtivo(true);
+    iniciarCronometro();
   };
 
   const formatarTempo = (totalSegundos) => {
@@ -243,13 +215,7 @@ export default function RegistroEstudo() {
         usuarioId: user.id
       });
       
-      setIsAtivo(false); 
-      setSegundos(0); 
-      setMetaSegundos(0);
-      setMetaInputMinutos('');
-      setAlarmeTocou(false);
-      setIsFinalizando(false);
-      setDificuldade('Normal');
+      resetarSessao();
     } catch {
       mostrarFeedback("Erro ao salvar sessão.", "danger");
     }
@@ -301,12 +267,6 @@ export default function RegistroEstudo() {
         titulo={`Excluir "${modalExclusao.obj?.nome || 'disciplina'}"?`}
         mensagem="A exclusão desta disciplina remove permanentemente seus registros de estudo associados."
         zIndexClass="z-[120]"
-      />
-
-      <audio 
-        ref={audioRef} 
-        src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" 
-        preload="auto" 
       />
 
       <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
