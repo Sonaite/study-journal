@@ -28,9 +28,13 @@ public class AnotacaoService {
     public Anotacao salvar(Anotacao anotacao, Long userId) {
         User usuario = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o ID: " + userId));
-        
-        anotacao.setUser(usuario);
-        return anotacaoRepository.save(anotacao);
+
+        Anotacao novaAnotacao = new Anotacao();
+        novaAnotacao.setTitulo(anotacao.getTitulo());
+        novaAnotacao.setConteudo(anotacao.getConteudo());
+        novaAnotacao.setFixada(anotacao.isFixada());
+        novaAnotacao.setUser(usuario);
+        return anotacaoRepository.save(novaAnotacao);
     }
 
     @Transactional

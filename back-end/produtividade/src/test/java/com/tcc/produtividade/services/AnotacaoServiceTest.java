@@ -2,6 +2,7 @@ package com.tcc.produtividade.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,6 +20,7 @@ import com.tcc.produtividade.repositories.AnotacaoRepository;
 import com.tcc.produtividade.repositories.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -45,7 +47,8 @@ class AnotacaoServiceTest {
         anotacao.setConteudo("<p>Classes e objetos</p>");
 
         when(userRepository.findById(7L)).thenReturn(Optional.of(usuario));
-        when(anotacaoRepository.save(anotacao)).thenReturn(anotacao);
+        when(anotacaoRepository.save(any(Anotacao.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         Anotacao salva = anotacaoService.salvar(anotacao, 7L);
 
@@ -53,7 +56,37 @@ class AnotacaoServiceTest {
         assertEquals("Resumo de Java", salva.getTitulo());
         assertEquals("<p>Classes e objetos</p>", salva.getConteudo());
         assertFalse(salva.isFixada());
-        verify(anotacaoRepository).save(anotacao);
+        verify(anotacaoRepository).save(any(Anotacao.class));
+    }
+
+    @Test
+    void ignoresClientIdAndOwnerWhenCreatingNote() {
+        User authenticatedUser = new User();
+        authenticatedUser.setId(7L);
+        User clientSuppliedUser = new User();
+        clientSuppliedUser.setId(8L);
+        Anotacao request = new Anotacao();
+        request.setId(42L);
+        request.setUser(clientSuppliedUser);
+        request.setTitulo("Resumo de Java");
+        request.setConteudo("<p>Classes e objetos</p>");
+        request.setFixada(true);
+
+        when(userRepository.findById(7L)).thenReturn(Optional.of(authenticatedUser));
+        when(anotacaoRepository.save(any(Anotacao.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Anotacao salva = anotacaoService.salvar(request, 7L);
+
+        ArgumentCaptor<Anotacao> captor = ArgumentCaptor.forClass(Anotacao.class);
+        verify(anotacaoRepository).save(captor.capture());
+        Anotacao persisted = captor.getValue();
+        assertNull(persisted.getId());
+        assertSame(authenticatedUser, persisted.getUser());
+        assertEquals("Resumo de Java", persisted.getTitulo());
+        assertEquals("<p>Classes e objetos</p>", persisted.getConteudo());
+        assertTrue(persisted.isFixada());
+        assertSame(persisted, salva);
     }
 
     @Test
