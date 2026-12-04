@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { userService } from '../services/userService';
 import ToastFeedback from '../components/ToastFeedback';
+import { PERFIS_ESTUDO } from '../constants/perfisEstudo';
 import { 
   FiUser, FiLock, FiDatabase, 
   FiAlertTriangle, FiTrash2, FiSave, 
@@ -243,14 +244,19 @@ export default function Configuracoes() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-gray-400 uppercase">Perfil / Objetivo</label>
-                    <input 
-                      type="text"
+                    <label className="text-xs font-bold text-gray-400 uppercase">Perfil de estudo</label>
+                    <select
                       value={perfilData.objetivo}
                       onChange={e => setPerfilData({ ...perfilData, objetivo: e.target.value })}
                       className="w-full mt-1 p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/30 dark:text-white"
-                      placeholder="Ex: Concurseiro, Universitário..."
-                    />
+                    >
+                      {perfilData.objetivo && !PERFIS_ESTUDO.includes(perfilData.objetivo) && (
+                        <option value={perfilData.objetivo}>{perfilData.objetivo}</option>
+                      )}
+                      {PERFIS_ESTUDO.map(perfil => (
+                        <option key={perfil} value={perfil}>{perfil}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
               </div>

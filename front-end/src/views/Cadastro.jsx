@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../services/authService';
 import { FiArrowLeft, FiCheckCircle } from 'react-icons/fi'; // 🌟 Importamos os ícones
+import { PERFIS_ESTUDO } from '../constants/perfisEstudo';
 
 export default function Cadastro() {
   const navigate = useNavigate();
@@ -10,7 +11,7 @@ export default function Cadastro() {
     email: '', 
     senha: '', 
     curso: '', 
-    objetivo: 'Universitário' 
+    objetivo: PERFIS_ESTUDO[0]
   });
   const [erro, setErro] = useState('');
   const [sucesso, setSucesso] = useState(false); // 🌟 Estado para controlar a mensagem de sucesso
@@ -100,12 +101,11 @@ export default function Cadastro() {
               <input type="text" required disabled={carregando} value={form.curso} onChange={e => setForm({...form, curso: e.target.value})} className="w-full mt-1 p-3 rounded-xl border dark:border-gray-700 bg-transparent text-sm disabled:opacity-50" placeholder="Ex: Ciência da Computação" />
             </div>
             <div>
-              <label className="text-xs font-bold text-gray-400 uppercase">Perfil / Objetivo</label>
+              <label className="text-xs font-bold text-gray-400 uppercase">Perfil de estudo</label>
               <select value={form.objetivo} disabled={carregando} onChange={e => setForm({...form, objetivo: e.target.value})} className="w-full mt-1 p-3 rounded-xl border dark:border-gray-700 bg-transparent dark:bg-brand-cardDark text-sm disabled:opacity-50">
-                <option value="Universitário">Estudante Universitário</option>
-                <option value="Concurseiro">Concurseiros</option>
-                <option value="Ensino Médio">Estudante de Ensino Médio</option>
-                <option value="Geral">Criação de Hábitos Gerais</option>
+                {PERFIS_ESTUDO.map(perfil => (
+                  <option key={perfil} value={perfil}>{perfil}</option>
+                ))}
               </select>
             </div>
           </div>
