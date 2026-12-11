@@ -23,7 +23,7 @@ export default function Splash() {
         🎯
       </div>
       <div className="text-center space-y-2">
-        <h1 className="text-3xl font-black tracking-tight text-brand-blue dark:text-white">EduHabits</h1>
+        <h1 className="text-3xl font-black tracking-tight text-brand-blue dark:text-white">Study Journal</h1>
         <p className="text-sm text-gray-400">Apoio ao Desenvolvimento de Hábitos de Aprendizagem</p>
       </div>
       

@@ -87,7 +87,7 @@ class RegistroEstudoControllerTest {
                                   "dificuldade": "Fácil"
                                 }
                                 """))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(12))
                 .andExpect(jsonPath("$.data").value("2026-11-22"))
                 .andExpect(jsonPath("$.tempoEstudado").value(5400))
@@ -124,7 +124,7 @@ class RegistroEstudoControllerTest {
                                       "dificuldade": "%s"
                                     }
                                     """.formatted(dificuldade)))
-                    .andExpect(status().isOk());
+                    .andExpect(status().isCreated());
         }
 
         mockMvc.perform(post("/api/registros")
@@ -139,7 +139,7 @@ class RegistroEstudoControllerTest {
                                   "tempoEstudado": 5400
                                 }
                                 """))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
     }
 
     @Test

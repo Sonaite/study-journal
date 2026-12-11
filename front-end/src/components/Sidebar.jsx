@@ -32,7 +32,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
   };
 
   const menuItens = [
-    { path: '/app', name: 'Dashboard', icon: <FiGrid /> },
+    { path: '/app', name: 'Painel de controle', icon: <FiGrid /> },
     { path: '/app/metas', name: 'Metas', icon: <FiTarget /> },
     { path: '/app/habitos', name: 'Hábitos', icon: <FiCheckSquare /> },
     { path: '/app/registro', name: 'Registrar Estudo', icon: <FiClock /> },
@@ -97,7 +97,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                   {user?.nome || 'Estudante'}
                 </p>
                 <p className="text-[10px] text-gray-400 truncate">
-                  {user?.email || 'estudante@eduhabits.com'}
+                  {user?.email}
                 </p>
               </div>
             </div>

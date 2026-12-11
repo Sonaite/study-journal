@@ -4,6 +4,7 @@ import com.tcc.produtividade.models.RegistroEstudo;
 import com.tcc.produtividade.security.UserAccess;
 import com.tcc.produtividade.services.RegistroEstudoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -46,7 +47,7 @@ public class RegistroEstudoController {
         }
 
         RegistroEstudo salvo = registroService.criarRegistro(registro, disciplinaId, authenticatedUserId);
-        return ResponseEntity.ok(salvo);
+        return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
     }
 
     @GetMapping("/usuario/{usuarioId}")

@@ -245,9 +245,22 @@ export default function RegistroEstudo() {
     }
   };
 
-  const top4Materias = materiasObjeto.slice(0, 4);
   const temMateriasCadastradas = materiasObjeto.length > 0;
   const bloqueiaTrocaMateria = isAtivo || segundos > 0;
+  const primeirasQuatroMaterias = materiasObjeto.slice(0, 4);
+  const materiaSelecionada = materiasObjeto.find(
+    materia => materia.id === disciplinaIdSelecionada
+  );
+  const top4Materias = materiaSelecionada
+    && !primeirasQuatroMaterias.some(materia => materia.id === materiaSelecionada.id)
+    ? [...primeirasQuatroMaterias.slice(0, 3), materiaSelecionada]
+    : primeirasQuatroMaterias;
+
+  const handleSelecionarDisciplina = (disciplinaId) => {
+    if (bloqueiaTrocaMateria) return;
+    setDisciplinaIdSelecionada(disciplinaId);
+    setMostrarTodas(false);
+  };
 
   return (
     <div className="p-6 space-y-8 fade-in relative">
@@ -392,7 +405,7 @@ export default function RegistroEstudo() {
             <p className="text-gray-500 font-medium mb-6">Você estudou por <span className="text-brand-blue font-bold">{formatarTempo(segundos)}</span>.</p>
             
             <div className="w-full bg-gray-50 dark:bg-gray-800/40 p-6 rounded-2xl mb-8">
-              <p className="text-sm text-gray-500 mb-4 font-bold uppercase tracking-widest">Como foi o rendimento?</p>
+              <p className="text-sm text-gray-500 mb-4 font-bold uppercase tracking-widest">Qual foi a dificuldade percebida?</p>
               <div className="flex gap-3 justify-center">
                 {dificuldades.map(dif => (
                   <button key={dif.label} onClick={() => setDificuldade(dif.label)} className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all border ${dificuldade === dif.label ? `${dif.cor} border-transparent scale-105 shadow-md` : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-gray-400 hover:border-gray-300'}`}>
@@ -484,7 +497,15 @@ export default function RegistroEstudo() {
             <div className="overflow-y-auto pr-2 space-y-2 flex-1">
               {materiasObjeto.map(mat => (
                 <div key={mat.id} className="flex justify-between items-center bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-transparent hover:border-gray-200 transition-colors">
-                  <span className="flex-1 text-left font-semibold text-gray-700 dark:text-gray-200">{mat.nome}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleSelecionarDisciplina(mat.id)}
+                    disabled={bloqueiaTrocaMateria}
+                    aria-label={`Selecionar disciplina ${mat.nome}`}
+                    className="flex-1 bg-transparent p-0 text-left font-semibold text-gray-700 dark:text-gray-200 disabled:cursor-not-allowed"
+                  >
+                    {mat.nome}
+                  </button>
                   <button
                     type="button"
                     onClick={(e) => handleIniciarEdicaoDisciplina(mat, e)}

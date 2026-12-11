@@ -193,7 +193,7 @@ export default function Dashboard() {
       </div>
 
       <div className="bg-white dark:bg-brand-cardDark p-6 rounded-custom shadow-soft border border-gray-100 dark:border-gray-800">
-        <h2 className="text-lg font-bold mb-4">Suas Missões Atuais</h2>
+        <h2 className="text-lg font-bold mb-4">Suas Metas Atuais</h2>
         
         {carregando ? (
           <p className="text-gray-400 py-4 text-sm animate-pulse flex items-center gap-2">

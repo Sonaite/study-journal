@@ -9,7 +9,7 @@ export default function Navbar() {
   // Gera o nome do Breadcrumb de forma inteligente com base na rota ativa
   const extrairBreadcrumb = () => {
     const segment = location.pathname.split('/').pop();
-    if (segment === 'app' || !segment) return 'Dashboard';
+    if (segment === 'app' || !segment) return 'Painel de controle';
     return segment.charAt(0).toUpperCase() + segment.slice(1);
   };
 
