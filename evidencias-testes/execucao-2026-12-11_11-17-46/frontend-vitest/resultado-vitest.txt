@@ -1,0 +1,9 @@
+Vitest v5.1.1 — execução após correção da seleção de disciplinas
+Data: 2026-12-11
+Início: 15:25:22
+Comando: npm test -- --run
+Arquivos de teste: 4 aprovados
+Testes: 26 aprovados, 0 falhas, 0 erros, 0 ignorados
+Duração: 13.35 s
+
+Esta execução usou o reporter padrão do Vitest e não produziu relatório JUnit XML. A saída completa está em ..\frontend-console.log.

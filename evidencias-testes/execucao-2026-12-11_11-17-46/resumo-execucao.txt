@@ -1,0 +1,53 @@
+EVIDENCIAS DE TESTES AUTOMATIZADOS
+Data: 2026-12-11
+Pasta: evidencias-testes\execucao-2026-12-11_11-17-46
+
+IDENTIFICAÇÃO DAS EXECUÇÕES NO MESMO DIA
+Execução 1 — suíte completa, início por volta de 11:17 (Vitest iniciou às 11:17:46; relatórios Surefire registraram resultados entre 11:18:03 e 11:18:58): 118 testes back-end aprovados e 26 testes front-end aprovados; total 144 aprovados, sem falhas, erros ou ignorados.
+Execução 2 — front-end após a correção da seleção de disciplinas, início às 15:25:22: 26 testes aprovados, sem falhas, erros ou ignorados; build concluído em 3.05 s.
+Os relatórios backend-surefire e backend-console.log permanecem da Execução 1. Os arquivos frontend-console.log, frontend-vitest\resultado-vitest.txt e frontend-build.log representam a Execução 2. Os logs frontend-console-2026-12-11_11-17-46.log e frontend-build-2026-12-11_11-17-46.log preservam a Execução 1 do front-end.
+Total entre as duas execuções: 170 execuções de testes (118 back-end na Execução 1 e 26 front-end em cada execução), todas aprovadas. O total combinado usa relatórios de duas execuções distintas.
+
+RESULTADO ATUAL DOS COMPONENTES
+Back-end — Execução 1: 118 executados, 118 aprovados, 0 falhas, 0 erros, 0 ignorados.
+Front-end — Execução 2: 26 executados, 26 aprovados, 0 falhas, 0 erros, 0 ignorados.
+Build do front-end — Execução 2: concluído com sucesso; aviso de bundle JavaScript acima de 500 kB após minificação.
+
+QUANTIDADE POR CLASSE E ARQUIVO - BACK-END (EXECUÇÃO 1)
+Classe (FQCN) | Arquivo | Testes | Aprovados | Falhas | Erros | Ignorados
+  com.tcc.produtividade.persistence.Rnf03PersistenceRestartIntegrationTest | back-end\produtividade\src\test\java\com\tcc\produtividade\persistence\Rnf03PersistenceRestartIntegrationTest.java | 1 | 1 | 0 | 0 | 0
+  com.tcc.produtividade.ProdutividadeApplicationTests | back-end\produtividade\src\test\java\com\tcc\produtividade\ProdutividadeApplicationTests.java | 1 | 1 | 0 | 0 | 0
+  com.tcc.produtividade.security.AnotacaoControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\AnotacaoControllerTest.java | 7 | 7 | 0 | 0 | 0
+  com.tcc.produtividade.security.ApiSessionSecurityTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\ApiSessionSecurityTest.java | 3 | 3 | 0 | 0 | 0
+  com.tcc.produtividade.security.AuthAccountControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\AuthAccountControllerTest.java | 4 | 4 | 0 | 0 | 0
+  com.tcc.produtividade.security.HabitoDisciplinaControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\HabitoDisciplinaControllerTest.java | 9 | 9 | 0 | 0 | 0
+  com.tcc.produtividade.security.MetaControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\MetaControllerTest.java | 6 | 6 | 0 | 0 | 0
+  com.tcc.produtividade.security.PasswordBcryptIntegrationTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\PasswordBcryptIntegrationTest.java | 2 | 2 | 0 | 0 | 0
+  com.tcc.produtividade.security.RegistroEstudoControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\RegistroEstudoControllerTest.java | 9 | 9 | 0 | 0 | 0
+  com.tcc.produtividade.security.Rnf02PrivacyIntegrationTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\Rnf02PrivacyIntegrationTest.java | 8 | 8 | 0 | 0 | 0
+  com.tcc.produtividade.security.UserAccessTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\UserAccessTest.java | 3 | 3 | 0 | 0 | 0
+  com.tcc.produtividade.security.UserAccountControllerTest | back-end\produtividade\src\test\java\com\tcc\produtividade\security\UserAccountControllerTest.java | 4 | 4 | 0 | 0 | 0
+  com.tcc.produtividade.services.AnotacaoServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\AnotacaoServiceTest.java | 9 | 9 | 0 | 0 | 0
+  com.tcc.produtividade.services.AuthServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\AuthServiceTest.java | 3 | 3 | 0 | 0 | 0
+  com.tcc.produtividade.services.DisciplinaServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\DisciplinaServiceTest.java | 10 | 10 | 0 | 0 | 0
+  com.tcc.produtividade.services.HabitoServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\HabitoServiceTest.java | 14 | 14 | 0 | 0 | 0
+  com.tcc.produtividade.services.MetaServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\MetaServiceTest.java | 8 | 8 | 0 | 0 | 0
+  com.tcc.produtividade.services.RegistroEstudoServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\RegistroEstudoServiceTest.java | 11 | 11 | 0 | 0 | 0
+  com.tcc.produtividade.services.UserServiceTest | back-end\produtividade\src\test\java\com\tcc\produtividade\services\UserServiceTest.java | 6 | 6 | 0 | 0 | 0
+
+QUANTIDADE POR ARQUIVO - FRONT-END (26 TESTES EM CADA EXECUÇÃO)
+Arquivo | Testes | Aprovados | Falhas | Erros | Ignorados
+  StudyTimerContext | front-end\src\context\StudyTimerContext.test.jsx | 3 | 3 | 0 | 0 | 0
+  Calendario | front-end\src\views\Calendario.test.jsx | 8 | 8 | 0 | 0 | 0
+  Dashboard | front-end\src\views\Dashboard.test.jsx | 8 | 8 | 0 | 0 | 0
+  Estatisticas | front-end\src\views\Estatisticas.test.jsx | 7 | 7 | 0 | 0 | 0
+
+ARQUIVOS DE EVIDÊNCIA
+backend-console.log e backend-surefire\: log e relatórios XML/TXT da Execução 1 (19 XML e 19 TXT).
+frontend-console.log e frontend-vitest\resultado-vitest.txt: saída e resumo Vitest da Execução 2; o reporter padrão não gerou XML JUnit.
+frontend-console-2026-12-11_11-17-46.log: saída Vitest da Execução 1.
+frontend-build.log: saída do build na Execução 2; frontend-build-2026-12-11_11-17-46.log preserva o build da Execução 1.
+Os arquivos *-exit-code.txt registram códigos de saída 0.
+
+ANONIMIZAÇÃO
+Caminhos locais e nomes de usuário/host foram substituídos por marcadores; endereços de e-mail foram removidos quando presentes. Os resultados originais foram preservados.

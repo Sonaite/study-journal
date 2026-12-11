@@ -1,0 +1,15 @@
+> habit-study-web@0.0.0 test
+> vitest --run
+
+
+ RUN  v5.1.1 REPO_ROOT/front-end
+
+
+ Test Files  4 passed (4)
+      Tests  26 passed (26)
+   Start at  15:25:22
+   Duration  13.35s (environment 55%, tests 28%, import 15%, transform 1%)
+
+Environment  jsdom was created 4 times · 16.96s total, 55% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
