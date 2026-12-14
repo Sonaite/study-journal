@@ -136,3 +136,8 @@ Os relatórios estão disponíveis na pasta de [evidências dos testes automatiz
 **Curso:** Bacharelado em Sistemas de Informação.
 
 **Título do trabalho:** Desenvolvimento de um sistema web de apoio à organização e ao acompanhamento da rotina de estudos.
+## Demonstração do sistema
+
+O vídeo apresenta as principais funcionalidades do sistema, com ajustes de velocidade e áudio para fins de demonstração.
+
+[Assistir ao vídeo de demonstração](https://drive.google.com/file/d/1Y2MgsOUDtfVaTDkaZmLncq8GUfn4Z91z/view?usp=sharing)
