@@ -292,6 +292,7 @@ export default function Configuracoes() {
                   <label className="text-xs font-bold text-gray-400 uppercase">Nova Senha</label>
                   <input 
                     type="password"
+                    minLength={4}
                     value={senhaData.novaSenha}
                     onChange={e => setSenhaData({ ...senhaData, novaSenha: e.target.value })}
                     className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/30 dark:text-white"
@@ -303,6 +304,7 @@ export default function Configuracoes() {
                   <label className="text-xs font-bold text-gray-400 uppercase">Confirmar Nova Senha</label>
                   <input 
                     type="password"
+                    minLength={4}
                     value={senhaData.confirmarSenha}
                     onChange={e => setSenhaData({ ...senhaData, confirmarSenha: e.target.value })}
                     className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/30 dark:text-white"

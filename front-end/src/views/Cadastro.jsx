@@ -112,7 +112,7 @@ export default function Cadastro() {
 
           <div>
             <label className="text-xs font-bold text-gray-400 uppercase">Senha</label>
-            <input type="password" required disabled={carregando} value={form.senha} onChange={e => setForm({...form, senha: e.target.value})} className="w-full mt-1 p-3 rounded-xl border dark:border-gray-700 bg-transparent text-sm disabled:opacity-50" placeholder="Crie uma senha forte" />
+            <input type="password" required minLength={4} disabled={carregando} value={form.senha} onChange={e => setForm({...form, senha: e.target.value})} className="w-full mt-1 p-3 rounded-xl border dark:border-gray-700 bg-transparent text-sm disabled:opacity-50" placeholder="Crie uma senha forte" />
           </div>
 
           <button 

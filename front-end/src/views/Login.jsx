@@ -14,8 +14,8 @@ export default function Login() {
     e.preventDefault();
     setErro('');
 
-    if (!form.email.includes('@') || form.senha.length < 4) {
-      setErro('Informe um e-mail válido e uma senha com pelo menos 4 caracteres.');
+    if (!form.email.includes('@')) {
+      setErro('Informe um e-mail válido.');
       return;
     }
 

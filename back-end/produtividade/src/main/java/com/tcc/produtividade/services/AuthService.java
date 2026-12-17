@@ -18,6 +18,10 @@ public class AuthService {
 
     // Método para tratar o cadastro de novas contas
     public User cadastrarUsuario(User usuario) {
+        if (usuario.getSenha() == null || usuario.getSenha().length() < 4) {
+            throw new RuntimeException("A senha deve ter pelo menos 4 caracteres.");
+        }
+
         if (userRepository.findByEmail(usuario.getEmail()).isPresent()) {
             throw new RuntimeException("Erro: Este e-mail já está cadastrado no sistema!");
         }

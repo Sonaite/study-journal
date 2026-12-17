@@ -38,6 +38,10 @@ public class UserService {
     // 2. Alterar Senha
     public void alterarSenha(Long id, Long authenticatedUserId, String senhaAtual, String novaSenha) {
         UserAccess.requireOwner(id, authenticatedUserId);
+        if (novaSenha == null || novaSenha.length() < 4) {
+            throw new RuntimeException("A senha deve ter pelo menos 4 caracteres.");
+        }
+
         User usuario = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
